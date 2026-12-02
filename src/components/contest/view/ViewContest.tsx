@@ -7,8 +7,6 @@ import {
   EditViewMembers,
   FileCopyIcon,
   LineLoader,
-  NavigateBeforeIcon,
-  NavigateNextIcon,
   ShareIcon,
   T,
   TabsInlineButton,
@@ -17,7 +15,7 @@ import {
 } from 'components';
 import { jukiApiManager, jukiAppRoutes } from 'config';
 import { JUDGE_API_V1, LS_INITIAL_CONTEST_KEY } from 'config/constants';
-import { authorizedRequest, isContestChangesWebSocketResponseEventDto, toFilterUrl, toUpsertContestDtoUI } from 'helpers';
+import { authorizedRequest, classNames, isContestChangesWebSocketResponseEventDto, toFilterUrl, toUpsertContestDtoUI } from 'helpers';
 import {
   useEffect,
   useI18nStore,
@@ -125,32 +123,29 @@ export function ContestViewLayout() {
   
     if (canViewContest) {
       if (problemArrayIndex !== -1) {
-        const previousProblemIndex = problems[(problemArrayIndex - 1 + problems.length) % problems.length]?.index;
-        const prevUrl = jukiAppRoutes.JUDGE().contests.view({
-          key: contest.key,
-          tab: ContestTab.PROBLEMS,
-          subTab: previousProblemIndex,
-        });
-        const nextProblemIndex = problems[(problemArrayIndex + 1) % problems.length]?.index;
-        const nextUrl = jukiAppRoutes.JUDGE().contests.view({
-          key: contest.key,
-          tab: ContestTab.PROBLEMS,
-          subTab: nextProblemIndex,
-        });
         tabHeaders[ContestTab.PROBLEMS] = {
           key: ContestTab.PROBLEMS,
+          // every problem as a letter coloured by the user's status (accepted / tried), instead of only ‹ A ›
           header: (
             <div className="jk-row gap nowrap left">
               <Link href={jukiAppRoutes.JUDGE().contests.view({ key: contest.key, tab: ContestTab.PROBLEMS })}>
                 <T className="tt-ce ws-np clickable jk-br-ie" style={{ padding: '2px 4px' }}>problems</T>
               </Link>
-              <Link href={prevUrl} style={{ display: 'contents' }}>
-                <NavigateBeforeIcon style={{ padding: 0 }} className="clickable jk-br-ie" />
-              </Link>
-              {problemIndex}
-              <Link href={nextUrl} style={{ display: 'contents' }}>
-                <NavigateNextIcon style={{ padding: 0 }} className="clickable jk-br-ie" />
-              </Link>
+              <div className="jk-row gap nowrap contest-problem-letters">
+                {problems.map(({ index, myAttempts, mySuccess }) => (
+                  <Link
+                    key={index}
+                    href={jukiAppRoutes.JUDGE().contests.view({ key: contest.key, tab: ContestTab.PROBLEMS, subTab: index })}
+                    className={classNames('contest-problem-letter jk-br-ie fw-bd', {
+                      selected: index === problemIndex,
+                      accepted: !!myAttempts && !!mySuccess,
+                      wrong: !!myAttempts && !mySuccess,
+                    })}
+                  >
+                    {index}
+                  </Link>
+                ))}
+              </div>
             </div>
           ),
           body: (
