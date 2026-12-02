@@ -48,7 +48,7 @@ export const ProblemViewTab = ({
           <div className="jk-row gap">
             <FirstLoginWrapper>
               <ButtonLoader
-                size="tiny"
+                size="small"
                 disabled={!hasSource}
                 onClick={async setLoaderStatus => {
                   // read the code at click time: this slot isn't re-rendered on every keystroke
@@ -88,7 +88,7 @@ export const ProblemViewTab = ({
                   }
                 }}
               >
-                <T className="tt-se">submit</T>
+                <T className="tt-se fw-bd">submit</T>
               </ButtonLoader>
             </FirstLoginWrapper>
             <Link

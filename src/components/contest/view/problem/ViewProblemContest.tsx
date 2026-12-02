@@ -72,7 +72,7 @@ export const ViewProblemContest = ({ problem, contest, reloadContest }: ViewProb
       codeEditorCenterButtons={({ hasSource, getCurrentFile }) => {
         const validSubmit = (
           <ButtonLoader
-            size="tiny"
+            size="small"
             disabled={!hasSource}
             onClick={async setLoaderStatus => {
               // read the code at click time: this slot isn't re-rendered on every keystroke
@@ -138,8 +138,8 @@ export const ViewProblemContest = ({ problem, contest, reloadContest }: ViewProb
             }}
           >
             {(isAdministrator || isManager) && !isGlobal
-              ? <T className="tt-se">submit as judge</T>
-              : <T className="tt-se">submit</T>}
+              ? <T className="tt-se fw-bd">submit as judge</T>
+              : <T className="tt-se fw-bd">submit</T>}
           </ButtonLoader>
         );
         if (isAdministrator || isManager || isParticipant) {
@@ -165,7 +165,7 @@ export const ViewProblemContest = ({ problem, contest, reloadContest }: ViewProb
         if (isGuest) {
           return (
             <ButtonLoader
-              size="tiny"
+              size="small"
               onClick={() => {
                 addWarningNotification(<T className="tt-se">to submit, first register</T>);
                 pushRoute(jukiAppRoutes.JUDGE().contests.view({
@@ -175,7 +175,7 @@ export const ViewProblemContest = ({ problem, contest, reloadContest }: ViewProb
                 }));
               }}
             >
-              <T className="tt-se">submit</T>
+              <T className="tt-se fw-bd">submit</T>
             </ButtonLoader>
           );
         }
