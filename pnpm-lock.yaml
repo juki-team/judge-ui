@@ -216,8 +216,8 @@ importers:
         specifier: ^0.18.1
         version: 0.18.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.1.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@juki-team/base-ui':
-        specifier: 1.5.29
-        version: 1.5.29(9466f1226b2ee35c324330c5b05ce8fa)
+        specifier: 1.5.30
+        version: 1.5.30(9466f1226b2ee35c324330c5b05ce8fa)
       '@juki-team/commons':
         specifier: 0.1.51
         version: 0.1.51
@@ -969,8 +969,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@juki-team/base-ui@1.5.29':
-    resolution: {integrity: sha512-RTRiHYSn5I+1yjyZu3Ru37uZSlNUgEFMAflVJ6LCyvb1UHlJRclwq2SgBNrg1ToT9xy9yRV/vO+2jnYw58MVDw==}
+  '@juki-team/base-ui@1.5.30':
+    resolution: {integrity: sha512-EJht1/vISwp0ZUXrfAmvv6QNXjWH+yhFNvGzJF/4Q1gAQzhUks2TWYpiFv5D/qBrZA3eWw5gWSESh+YmMuFulw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@ably/spaces': ^0.5.2
@@ -6118,7 +6118,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@juki-team/base-ui@1.5.29(9466f1226b2ee35c324330c5b05ce8fa)':
+  '@juki-team/base-ui@1.5.30(9466f1226b2ee35c324330c5b05ce8fa)':
     dependencies:
       '@ably/spaces': 0.5.2(ably@2.30.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ai-sdk/react': 4.0.163(react@19.3.1)(zod@4.6.7)
