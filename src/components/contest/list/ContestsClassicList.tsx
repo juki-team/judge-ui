@@ -31,7 +31,7 @@ export const ContestsClassicList = (props: Partial<PagedDataViewerProps<ContestS
           params: {
             page,
             pageSize,
-            filterUrl: toFilterUrl({ ...filter, organizationKeys: organizationKey, state: EntityState.RELEASED }),
+            filterUrl: toFilterUrl({ ...filter, organizationKeys: organizationKey, state: EntityState.RELEASED, upsolving: 'false' }),
             sortUrl: toSortUrl(sort),
           },
         }).url

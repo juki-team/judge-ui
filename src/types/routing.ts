@@ -13,6 +13,7 @@ export enum QueryParam {
   LIVE_CONTESTS_TABLE = 'lct',
   UPCOMING_CONTESTS_TABLE = 'uct',
   PAST_CONTESTS_TABLE = 'pct',
+  UPSOLVING_CONTESTS_TABLE = 'upct',
   //
   SCOREBOARD_TABLE = 'sdt',
   PROBLEMS_TABLE = 'pmt',

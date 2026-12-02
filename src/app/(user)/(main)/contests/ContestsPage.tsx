@@ -3,9 +3,17 @@
 import { CreateContestButton, T, TwoContentLayout } from 'components';
 import { jukiAppRoutes } from 'config';
 import { useEffect, useRouterStore, useTrackLastPath, useUserStore } from 'hooks';
-import { ContestsTab, ContestSummaryListResponseDto, LastPathKey, PagedDataViewerProps, TabsType } from 'types';
+import {
+  CONTESTS_TAB_UPSOLVING,
+  ContestsTab,
+  ContestSummaryListResponseDto,
+  LastPathKey,
+  PagedDataViewerProps,
+  TabsType,
+} from 'types';
 import { ContestsClassicList } from '../../../../components/contest/list/ContestsClassicList';
 import { ContestsGlobalList } from '../../../../components/contest/list/ContestsGlobalList';
+import { ContestsUpsolvingList } from '../../../../components/contest/list/ContestsUpsolvingList';
 
 export function ContestsPage({ tab }: { tab?: ContestsTab }) {
   
@@ -18,6 +26,7 @@ export function ContestsPage({ tab }: { tab?: ContestsTab }) {
     if (!tab || ![
       ContestsTab.GLOBALS,
       ContestsTab.CLASSICS,
+      CONTESTS_TAB_UPSOLVING,
     ].includes(tab)) {
       setSearchParams({ name: 'tab', value: ContestsTab.CLASSICS }, true);
     }
@@ -45,6 +54,11 @@ export function ContestsPage({ tab }: { tab?: ContestsTab }) {
       body: <ContestsClassicList {...props} />,
       key: ContestsTab.CLASSICS,
       header: <T className="tt-se ws-np">classics</T>,
+    },
+    [CONTESTS_TAB_UPSOLVING]: {
+      body: <ContestsUpsolvingList {...props} />,
+      key: CONTESTS_TAB_UPSOLVING,
+      header: <T className="tt-se ws-np">upsolving</T>,
     },
     [ContestsTab.GLOBALS]: {
       body: <ContestsGlobalList  {...props} />,

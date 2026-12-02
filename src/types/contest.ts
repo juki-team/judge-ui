@@ -1,4 +1,4 @@
-import { EntityState } from 'types';
+import { ContestsTab, EntityState } from 'types';
 import {
   ContestDataResponseDto,
   EntityOrganizationSummaryListResponseDto,
@@ -28,3 +28,9 @@ export enum ContestTemplate {
   GLOBAL = 'GLOBAL',
   CUSTOMIZED = 'CUSTOMIZED',
 }
+
+/**
+ * Tab of the contests page with the contests in upsolving period (ended, with upsolving enabled): they never close, so
+ * they would fill the classic tab. Only judge-ui has it, ContestsTab of base-ui has no value for it yet.
+ */
+export const CONTESTS_TAB_UPSOLVING = 'upsolving' as ContestsTab;
