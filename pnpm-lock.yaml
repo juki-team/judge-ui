@@ -216,8 +216,8 @@ importers:
         specifier: ^0.18.1
         version: 0.18.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.1.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@juki-team/base-ui':
-        specifier: 1.5.39
-        version: 1.5.39(9466f1226b2ee35c324330c5b05ce8fa)
+        specifier: 1.5.42
+        version: 1.5.42(9466f1226b2ee35c324330c5b05ce8fa)
       '@juki-team/commons':
         specifier: 0.1.51
         version: 0.1.51
@@ -969,8 +969,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@juki-team/base-ui@1.5.39':
-    resolution: {integrity: sha512-BWkLTm4xtMW/xtZ76Libxzj3bsRaXgCV0b7yohRu9UgTRIdR2wh01vXN/PGqIv00u8nNG5UT3IFFF6g9/zj2JQ==}
+  '@juki-team/base-ui@1.5.42':
+    resolution: {integrity: sha512-lLBss+mVbxKbDRzeEToWP1tl2LUEhw3bh2113gwf28GXGH5yFoMD5ddyyyejPb9WG8a8pFUyq8JuINk64FKLJw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@ably/spaces': ^0.5.2
@@ -981,11 +981,11 @@ packages:
       react-dom: ^19
       swr: ^2
 
-  '@juki-team/commons@0.1.50':
-    resolution: {integrity: sha512-ATp3jHDTDef9Ivtb5jDNAbazJbgXZoPai5lt5vNTkBd+XdwcB22kX+DH8Mx70OvIMoNCCjbLyNZXAprVb8IZQQ==}
-
   '@juki-team/commons@0.1.51':
     resolution: {integrity: sha512-rHq80ciKWo6PYRm+65eJ7copSipWfMOGr4Kbsj24p0mqCM6FIJKhvQHQ3Z0uY2ukblf1mWS4EsJ+vT86TtTdyw==}
+
+  '@juki-team/commons@0.1.52':
+    resolution: {integrity: sha512-DyhqSo/pLg87mwr6Fc12VJZW7TwgYWdQRCkRVkXMiB70CJUkunzVO/zIMn/E2lI7l4bDySABe/rBBVcnfwy0Qg==}
 
   '@keyv/bigmap@1.3.1':
     resolution: {integrity: sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==}
@@ -6118,7 +6118,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@juki-team/base-ui@1.5.39(9466f1226b2ee35c324330c5b05ce8fa)':
+  '@juki-team/base-ui@1.5.42(9466f1226b2ee35c324330c5b05ce8fa)':
     dependencies:
       '@ably/spaces': 0.5.2(ably@2.30.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ai-sdk/react': 4.0.163(react@19.3.1)(zod@4.6.7)
@@ -6146,7 +6146,7 @@ snapshots:
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@handsontable/react-wrapper': 18.1.2(handsontable@18.1.2)
       '@hookform/resolvers': 6.0.2(@standard-schema/spec@1.1.0)(react-hook-form@7.91.0(@types/react@19.3.0)(react@19.3.1))(yup@1.7.1)(zod@4.6.7)
-      '@juki-team/commons': 0.1.50
+      '@juki-team/commons': 0.1.52
       '@mdx-js/mdx': 3.1.1
       '@milkdown/components': 7.23.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(typescript@6.0.3)
       '@milkdown/core': 7.23.0
@@ -6239,11 +6239,11 @@ snapshots:
       - vest
       - zod
 
-  '@juki-team/commons@0.1.50':
+  '@juki-team/commons@0.1.51':
     dependencies:
       uuid: 14.0.3
 
-  '@juki-team/commons@0.1.51':
+  '@juki-team/commons@0.1.52':
     dependencies:
       uuid: 14.0.3
 
