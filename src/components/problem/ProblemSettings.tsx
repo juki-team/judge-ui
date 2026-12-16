@@ -91,13 +91,16 @@ interface ProblemSettingsProps {
 export const ProblemSettings = ({ problem, setProblem, problemJudgeKey }: ProblemSettingsProps) => {
   
   const [ open, setOpen ] = useState(false);
+  // the interactor of an interactive problem lives where the evaluator of a dynamic one does (C++ with testlib.h)
+  const isInteractive = problem.settings.type === ProblemType.INTERACTIVE;
+  const sourceLanguage = isInteractive ? CodeLanguage.CPP_20 : CodeLanguage.CPP17;
   // the evaluator source is read from the editor only on save: no re-render of these settings per keystroke
   const evaluatorEditorRef = useRef<UserCodeEditorHandle<CodeLanguage>>(null);
   const initialFiles = useMemo(() => ({
     [EVALUATOR_FILE_NAME]: {
       name: EVALUATOR_FILE_NAME,
       source: problem.settings.evaluatorSource,
-      language: CodeLanguage.CPP17,
+      language: sourceLanguage,
       index: 0,
       hidden: false,
       protected: false,
@@ -106,7 +109,7 @@ export const ProblemSettings = ({ problem, setProblem, problemJudgeKey }: Proble
       description: '',
       active: false,
     },
-  }), [ problem.settings.evaluatorSource ]);
+  }), [ problem.settings.evaluatorSource, sourceLanguage ]);
 
   const onCloseModal = () => setOpen(false);
   
@@ -298,12 +301,12 @@ export const ProblemSettings = ({ problem, setProblem, problemJudgeKey }: Proble
             expand
           />
         </div>
-        {problem.settings.type === ProblemType.DYNAMIC && (
+        {(problem.settings.type === ProblemType.DYNAMIC || isInteractive) && (
           <div className="jk-row left gap">
-            <div className="fw-bd tt-se"><T>evaluator source</T>:</div>
+            <div className="fw-bd tt-se"><T>{isInteractive ? 'interactor source' : 'evaluator source'}</T>:</div>
             <Button
               onClick={() => setOpen(true)}
-            ><T>save / view evaluator source</T></Button>
+            ><T>{isInteractive ? 'save / view interactor source' : 'save / view evaluator source'}</T></Button>
             <Modal isOpen={open} onClose={onCloseModal}>
               <div className="jk-pg-md jk-col gap nowrap">
                 <div
@@ -316,7 +319,7 @@ export const ProblemSettings = ({ problem, setProblem, problemJudgeKey }: Proble
                 >
                   <UserCodeEditor<CodeLanguage>
                     ref={evaluatorEditorRef}
-                    storeKey={problemJudgeKey + '/evaluator'}
+                    storeKey={problemJudgeKey + (isInteractive ? '/interactor' : '/evaluator')}
                     expandPosition={{
                       // width: 'var(--screen-content-width)',
                       // height: 'calc(var(--content-height) - var(--pad-md) - var(--pad-md))',
@@ -329,8 +332,8 @@ export const ProblemSettings = ({ problem, setProblem, problemJudgeKey }: Proble
                     }}
                     languages={[
                       {
-                        value: CodeLanguage.CPP17,
-                        label: CODE_LANGUAGE[CodeLanguage.CPP17].label,
+                        value: sourceLanguage,
+                        label: CODE_LANGUAGE[sourceLanguage].label,
                       },
                     ]}
                     initialFiles={initialFiles}
