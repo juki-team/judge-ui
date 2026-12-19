@@ -3,6 +3,9 @@ const nextConfig = {
   // the Dockerfile sets NEXT_OUTPUT=standalone to build a self-contained server
   output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   reactStrictMode: false,
+  experimental: {
+    agentUpgrade: 'security',
+  },
   allowedDevOrigins: ['judge.local.juki.app'],
   images: {
     remotePatterns: [
