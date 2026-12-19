@@ -30,7 +30,6 @@ import {
 } from 'hooks';
 import { type CSSProperties, type ReactNode } from 'react';
 import {
-  CONTEST_STAFF_TAB,
   ContestsTab,
   ContestTab,
   LastPathKey,
@@ -49,7 +48,8 @@ import { ViewOverview } from './overview/ViewOverview';
 import { ViewProblemContest } from './problem/ViewProblemContest';
 import { ViewProblems } from './problems/ViewProblems';
 import { ViewScoreboard } from './scoreboard/ViewScoreboard';
-import { canViewStaffTab } from './staff/helpers';
+import { canViewStaffTab, getStaffSettings, isOnlyContestStaff } from './staff/helpers';
+import { ContestParticipantsLocations } from './staff/ContestParticipantsLocations';
 import { ViewStaff } from './staff/ViewStaff';
 import { ViewStatistics } from './statistics/ViewStatistics';
 
@@ -116,6 +116,19 @@ export function ContestViewLayout() {
         body: <ViewOverview contest={contest} reloadContest={reloadContest} />,
       },
     };
+  
+    // a staff member without another role only gets the contest page and its queue from the API: the other tabs would
+    // be empty (their data answers 404 to it)
+    if (isOnlyContestStaff(contest)) {
+      if (canViewStaffTab(contest)) {
+        tabHeaders[ContestTab.STAFF] = {
+          key: ContestTab.STAFF,
+          header: <T className="tt-ce ws-np">staff</T>,
+          body: <ViewStaff key="staff" contest={contest} />,
+        };
+      }
+      return tabHeaders;
+    }
   
     const problems = Object.values(contest.problems);
     problems.sort((problemA, problemB) => problemA.index.localeCompare(problemB.index));
@@ -207,7 +220,13 @@ export function ContestViewLayout() {
       key: ContestTab.MEMBERS,
       header: <T className="tt-ce">members</T>,
       body: (
-        <EditViewMembers key="members" contest={contest} />
+        <div className="jk-col gap stretch">
+          <EditViewMembers key="members" contest={contest} />
+          {/* the seats of the participants, for the balloon runners */}
+          {(isAdministrator || isManager) && getStaffSettings(contest).staffEnabled && (
+            <ContestParticipantsLocations key="locations" contest={contest} reloadContest={reloadContest} />
+          )}
+        </div>
       ),
     };
     if ((isAdministrator || isManager || contest.isPast || contest.isEndless || contest.isGlobal)) {
@@ -232,8 +251,8 @@ export function ContestViewLayout() {
     // the staff task queue (balloons, print requests): its admins, managers and staff members, when it is enabled. It
     // shows only the tasks, never the scoreboard, so the staff phones do not leak the results during the freeze
     if (canViewStaffTab(contest)) {
-      tabHeaders[CONTEST_STAFF_TAB] = {
-        key: CONTEST_STAFF_TAB,
+      tabHeaders[ContestTab.STAFF] = {
+        key: ContestTab.STAFF,
         header: <T className="tt-ce ws-np">staff</T>,
         body: <ViewStaff key="staff" contest={contest} />,
       };

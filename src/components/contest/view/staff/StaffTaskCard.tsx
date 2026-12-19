@@ -30,8 +30,8 @@ type StaffTaskCardProps = {
 
 export const StaffBalloon = ({ color, size }: { color: string, size?: 'small' | 'regular' | 'large' }) => (
   // the outline keeps the white and black balloons visible on the light and dark themes
-  <div className="jk-row staff-balloon" style={{ color }}>
-    <BalloonIcon size={size} />
+  <div className="jk-row" style={{ color }}>
+    <BalloonIcon size={size} outline />
   </div>
 );
 

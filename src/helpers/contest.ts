@@ -1,12 +1,6 @@
 import { jukiApiManager } from 'config';
 import { FIFTEEN_MINUTES, FIVE_HOURS, MAX_DATE, MIN_DATE, ONE_HOUR } from 'config/constants';
-import type {
-  ContentResponseType,
-  ContestStaffProblemFields,
-  UpsertContestDto,
-  UpsertContestDtoUI,
-  UpsertContestProblemDtoUI,
-} from 'types';
+import type { ContentResponseType, UpsertContestDto, UpsertContestDtoUI, UpsertContestProblemDtoUI } from 'types';
 import { ContestTemplate } from 'types';
 import type { ContestDataUI } from '../components/contest/view/types';
 import { cleanRequest, getMetaHeaders, isGlobalContest, roundTimestamp } from './index';
@@ -103,7 +97,7 @@ export const toUpsertContestDtoUI = (contest: ContestDataUI): UpsertContestDtoUI
       name: problem.name,
       points: problem.points,
       color: problem.color,
-      colorName: (problem as ContestStaffProblemFields).colorName ?? '',
+      colorName: problem.colorName ?? '',
       startsAt: problem.startsAt,
       endsAt: problem.endsAt,
       tags: problem.tags,
@@ -117,6 +111,7 @@ export const toUpsertContestDtoUI = (contest: ContestDataUI): UpsertContestDtoUI
   return {
     description: contest.description,
     members: contest.members,
+    ...(contest.staff ? { staff: contest.staff } : {}),
     name: contest.name,
     problems,
     settings: contest.settings,
@@ -141,8 +136,8 @@ export const toUpsertContestDto = (entity: UpsertContestDtoUI): UpsertContestDto
       prerequisites: problem.prerequisites?.map(prerequisite => ({ ...prerequisite })) || [],
       maxAcceptedUsers: problem.maxAcceptedUsers || 0,
       group: problem.group || '',
-      // the staff fields are sent only when set, an API without the staff task queue keeps receiving the same body
-      ...(problem.colorName?.trim() ? { colorName: problem.colorName.trim() } : {}),
+      // always sent: '' removes the name (a missing one keeps the saved name, for the clients that don't know it)
+      colorName: problem.colorName?.trim() ?? '',
     };
   }
   
@@ -160,6 +155,8 @@ export const toUpsertContestDto = (entity: UpsertContestDtoUI): UpsertContestDto
       rankSpectators: entity.members.rankSpectators,
       spectators: Object.keys(entity.members.spectators),
     },
+    // only when it was loaded: missing leaves the staff of the contest unchanged
+    ...(entity.staff ? { staff: Object.keys(entity.staff) } : {}),
     name: entity.name ?? '',
     problems,
     settings: {

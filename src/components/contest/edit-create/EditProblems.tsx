@@ -25,7 +25,6 @@ import { PALLETE } from 'src/constants';
 import {
   ContestProblemBasicDataResponseDto,
   ContestProblemPrerequisiteType,
-  ContestStaffProblemFields,
   SortableItem,
   SortableItemComponent,
   UpsertContestDtoUI,
@@ -33,8 +32,7 @@ import {
 } from 'types';
 import { EditContestProps } from '../types';
 
-// the problem of a row, with the name of the balloon color (not in @juki-team/commons yet)
-type RowProblemData = ContestProblemBasicDataResponseDto & ContestStaffProblemFields;
+type RowProblemData = ContestProblemBasicDataResponseDto;
 
 export const RowProblem: SortableItemComponent<RowProblemData, {
   setContest: Dispatch<SetStateAction<UpsertContestDtoUI>>,

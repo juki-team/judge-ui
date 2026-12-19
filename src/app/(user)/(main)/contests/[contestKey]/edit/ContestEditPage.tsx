@@ -77,6 +77,8 @@ const ContestDataEdit = ({ contest }: { contest: ContestDataResponseDto }) => {
         spectators: {},
         participants: {},
       },
+      // the staff (runners) of the contest, edited with the members
+      ...(dataMembers?.success && dataMembers.content.staff ? { staff: dataMembers.content.staff } : {}),
       clarifications: dataClarifications?.success ? dataClarifications.content.clarifications : [],
     };
   }, [ contest, dataEvents, dataMembers, dataClarifications ]);

@@ -5,8 +5,8 @@ import {
   EntityMembersResponseDto,
   ProblemJudgeSummaryListResponseDto,
   UpsertContestProblemDto,
+  DocumentMemberResponseDto,
 } from './commons';
-import type { ContestStaffProblemFields, ContestStaffSettings } from './contest-staff';
 import { UpsertContestDto } from './index';
 
 export type UpsertContestProblemDtoUI = UpsertContestProblemDto & {
@@ -14,12 +14,13 @@ export type UpsertContestProblemDtoUI = UpsertContestProblemDto & {
   judge: ProblemJudgeSummaryListResponseDto,
   tags: string[],
   organization: EntityOrganizationSummaryListResponseDto,
-} & ContestStaffProblemFields;
+};
 
-export interface UpsertContestDtoUI extends Omit<UpsertContestDto, 'members' | 'settings'> {
-  settings: UpsertContestDto['settings'] & ContestStaffSettings,
+export interface UpsertContestDtoUI extends Omit<UpsertContestDto, 'members' | 'staff'> {
   owner: ContestDataResponseDto['owner'],
   members: EntityMembersResponseDto,
+  // the staff of the contest (runners) by user key; missing: not loaded, the save leaves it unchanged
+  staff?: { [key: string]: DocumentMemberResponseDto },
   problems: { [key: string]: UpsertContestProblemDtoUI },
   state: EntityState,
 }

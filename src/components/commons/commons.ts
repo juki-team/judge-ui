@@ -73,6 +73,7 @@ export {
   ProblemInfo,
   PagedDataViewer,
   DocumentMembersContent,
+  MembersUsersGroupContent,
   getProblemKeyHeader,
   getProblemModeHeader,
   getProblemNameHeader,

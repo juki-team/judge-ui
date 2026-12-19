@@ -1,11 +1,5 @@
-import {
-  ContestStaffTaskStatus,
-  ContestStaffTaskType,
-  type ContestStaffProblemFields,
-  type ContestStaffSettings,
-  type ContestStaffTaskResponseDto,
-  type ContestStaffUserFields,
-} from 'types';
+import { getContestStaffSettings } from 'helpers';
+import { ContestStaffTaskStatus, ContestStaffTaskType, type ContestStaffTaskResponseDto } from 'types';
 import type { ContestDataUI } from '../types';
 
 export type StaffTaskFilters = {
@@ -18,15 +12,13 @@ export type StaffTaskLocationGroup = {
   tasks: ContestStaffTaskResponseDto[],
 };
 
-export const getStaffSettings = (contest: ContestDataUI): Required<ContestStaffSettings> => {
-  const settings = contest.settings as ContestDataUI['settings'] & ContestStaffSettings;
-  return {
-    staffEnabled: !!settings.staffEnabled,
-    balloonsEnabled: !!settings.balloonsEnabled,
-  };
-};
+// the balloons need the staff task queue enabled
+export const getStaffSettings = (contest: Pick<ContestDataUI, 'settings'>) => getContestStaffSettings(contest.settings);
 
-export const isContestStaff = (contest: ContestDataUI) => !!(contest.user as ContestDataUI['user'] & ContestStaffUserFields).isStaff;
+export const isContestStaff = (contest: Pick<ContestDataUI, 'user'>) => !!contest.user.isStaff;
+
+// a staff member that has no other role in the contest: the API gives it only the contest page and the staff queue
+export const isOnlyContestStaff = (contest: Pick<ContestDataUI, 'user'>) => isContestStaff(contest) && !contest.user.isSpectator;
 
 // the admins and managers of the contest can always open the Staff tab, the staff members only when it is enabled
 export const canViewStaffTab = (contest: ContestDataUI) => {
@@ -35,7 +27,15 @@ export const canViewStaffTab = (contest: ContestDataUI) => {
   return staffEnabled && (isAdministrator || isManager || isContestStaff(contest));
 };
 
-export const getProblemColorName = (problem: ContestStaffProblemFields) => problem.colorName?.trim() || '';
+export const getProblemColorName = (problem: { colorName?: string }) => problem.colorName?.trim() || '';
+
+// the nicknames of the participants without a seat (the runners can not find them), for the warning of the judges
+export const getParticipantsWithoutLocation = (contest: Pick<ContestDataUI, 'members' | 'participantsData'>) => {
+  return Object.entries(contest.members.participants || {})
+    .filter(([ userKey ]) => !contest.participantsData?.[userKey]?.location?.trim())
+    .map(([ , member ]) => member.nickname)
+    .sort((a, b) => a.localeCompare(b));
+};
 
 // FIFO: the oldest tasks first; on the same time the first solve balloons go first
 export const compareStaffTasks = (taskA: ContestStaffTaskResponseDto, taskB: ContestStaffTaskResponseDto) => {

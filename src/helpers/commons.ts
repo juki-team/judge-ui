@@ -18,6 +18,8 @@ export {
   cleanRequest,
   isSubmissionsCrawlWebSocketResponseEventDto,
   isContestChangesWebSocketResponseEventDto,
+  isContestStaffTasksChangesWebSocketResponseEventDto,
+  getContestStaffSettings,
   consoleError,
   consoleInfo,
   getUserKey,

@@ -111,6 +111,9 @@ export const JUDGE_API_V1 = {
     STAFF_TASK_ACTION: (key: string, taskKey: string, action: string) => {
       return `${JUKI_SERVICE_V2_URL}/contest/${key}/staff/tasks/${encodeURIComponent(taskKey)}/${action}`;
     },
+    PARTICIPANTS_LOCATIONS: (key: string) => {
+      return `${JUKI_SERVICE_V2_URL}/contest/${key}/participants/locations`;
+    },
   },
   REJUDGE: {
     PROBLEM_COUNT: (problemJudgeKey: string) => {

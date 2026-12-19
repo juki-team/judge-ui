@@ -82,6 +82,11 @@ export function useContestData(fallbackData: ContestDataResponseDto, organizatio
       spectators: {},
       participants: {},
     },
+    // the staff (runners) and the seats of the participants (only for the judges)
+    ...(dataMembers?.success && dataMembers.content.staff ? { staff: dataMembers.content.staff } : {}),
+    ...(dataMembers?.success && dataMembers.content.participantsData
+      ? { participantsData: dataMembers.content.participantsData }
+      : {}),
     clarifications: dataClarifications?.success ? dataClarifications.content.clarifications : [],
   }), [ contestResponse, dataEvents, dataMembers, dataClarifications ]);
   

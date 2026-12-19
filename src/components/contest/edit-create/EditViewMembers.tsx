@@ -7,6 +7,7 @@ import {
   DocumentMembersContent,
   GuestInformationContent,
   JudgeInformationContent,
+  MembersUsersGroupContent,
   Modal,
   SpectatorInformationContent,
   T,
@@ -92,7 +93,7 @@ export const contestAccessProps = (readOnly: boolean, onViewMember?: (member: Do
   },
 });
 
-export const EditViewMembers = ({ setContest, contest }: EditViewMembersContestProps) => {
+export const EditViewMembers = ({ setContest, contest, editing }: EditViewMembersContestProps) => {
   
   const [ viewMember, setViewMember ] = useState<DocumentMemberResponseDto | null>(null);
   
@@ -110,6 +111,25 @@ export const EditViewMembers = ({ setContest, contest }: EditViewMembersContestP
         documentOwner={contest.owner}
         {...contestAccessProps(!setContest, setViewMember)}
       />
+      {/* the staff (runners) of the contest: not in its EntityMembers, they only see the staff task queue */}
+      {(!!contest.settings?.staffEnabled || !!Object.keys(contest.staff ?? {}).length) && (
+        <div className="jk-pg-sm">
+          <MembersUsersGroupContent
+            name="staff"
+            description={
+              <div style={{ maxWidth: 256 }} className="jk-pg-xsm">
+                <T className="tt-se">
+                  they see the staff tab of the contest (the balloon queue) and act on its tasks, nothing else of the
+                  contest
+                </T>
+              </div>
+            }
+            users={contest.staff ?? {}}
+            // editing: only once loaded, a save without it leaves the staff unchanged; creating: from empty
+            setUsers={setContest && (contest.staff || !editing) ? (staff) => setContest(prevState => ({ ...prevState, staff })) : undefined}
+          />
+        </div>
+      )}
       {viewMember && <ViewMemberModal isOpen onClose={() => setViewMember(null)} member={viewMember} />}
     </div>
   );

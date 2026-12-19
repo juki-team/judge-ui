@@ -2,14 +2,14 @@
 
 import { Button, ButtonLoader, Input, InputSelect, InputToggle, Modal, SpinIcon, T, WarningIcon } from 'components';
 import { JUDGE_API_V1 } from 'config/constants';
-import { authorizedRequest, classNames, cleanRequest, isContestChangesWebSocketResponseEventDto } from 'helpers';
+import { authorizedRequest, classNames, cleanRequest, isContestStaffTasksChangesWebSocketResponseEventDto } from 'helpers';
 import { useEffect, useFetcher, useJukiNotification, useMemo, useState, useSubscribe, useUserStore } from 'hooks';
 import {
   ContentResponseType,
   ContentsResponseType,
   HTTPMethod,
   Status,
-  SubscribeContestChangesWebSocketEventDto,
+  SubscribeContestStaffTasksWebSocketEventDto,
   WebSocketSubscriptionEvent,
 } from 'types';
 import type { ContestDataUI } from '../types';
@@ -17,6 +17,7 @@ import { useLastSuccessfulResponse } from '../useContestData';
 import {
   countAttentionTasks,
   filterStaffTasks,
+  getParticipantsWithoutLocation,
   getProblemColorName,
   getStaffSettings,
   groupTasksByLocation,
@@ -30,10 +31,9 @@ import {
   type ContestStaffTaskResponseDto,
   ContestStaffTaskStatus,
   ContestStaffTaskType,
-  type ContestStaffProblemFields,
 } from 'types';
 
-// the queue is also refreshed on every contest change event (a new submission verdict, a rejudge...)
+// the queue is also refreshed on every change of the queue (the staff channel of the contest: a new task, taken...)
 const STAFF_TASKS_REFRESH_INTERVAL = 10_000;
 const WAITING_TIME_TICK = 15_000;
 
@@ -70,12 +70,12 @@ export const ViewStaff = ({ contest }: { contest: ContestDataUI }) => {
   const data = useLastSuccessfulResponse(fetchedData);
   const tasks = useMemo(() => data?.success ? data.contents : [], [ data ]);
 
-  const event: Omit<SubscribeContestChangesWebSocketEventDto, 'clientId'> = {
-    event: WebSocketSubscriptionEvent.SUBSCRIBE_CONTEST_CHANGES,
+  const event: Omit<SubscribeContestStaffTasksWebSocketEventDto, 'clientId'> = {
+    event: WebSocketSubscriptionEvent.SUBSCRIBE_CONTEST_STAFF_TASKS,
     contestKey: contest.key,
   };
   useSubscribe(event, (response) => {
-    if (isContestChangesWebSocketResponseEventDto(response)) {
+    if (isContestStaffTasksChangesWebSocketResponseEventDto(response)) {
       void mutate();
     }
   });
@@ -84,14 +84,16 @@ export const ViewStaff = ({ contest }: { contest: ContestDataUI }) => {
   const currentColors = useMemo(() => {
     const colors: Record<string, { color: string, colorName: string }> = {};
     for (const problem of Object.values(contest.problems)) {
-      colors[problem.key] = { color: problem.color, colorName: getProblemColorName(problem as ContestStaffProblemFields) };
+      colors[problem.key] = { color: problem.color, colorName: getProblemColorName(problem) };
     }
     return colors;
   }, [ contest.problems ]);
 
   const problemsWithoutColorName = useMemo(() => Object.values(contest.problems)
-    .filter(problem => !getProblemColorName(problem as ContestStaffProblemFields))
+    .filter(problem => !getProblemColorName(problem))
     .sort((a, b) => a.index.localeCompare(b.index)), [ contest.problems ]);
+
+  const participantsWithoutLocation = useMemo(() => getParticipantsWithoutLocation(contest), [ contest ]);
 
   const filteredTasks = useMemo(() => filterStaffTasks(tasks, filters, userNickname), [ tasks, filters, userNickname ]);
   const columns = useMemo(() => tasksByStatus(filteredTasks), [ filteredTasks ]);
@@ -171,6 +173,13 @@ export const ViewStaff = ({ contest }: { contest: ContestDataUI }) => {
           <WarningIcon className="cr-wg" />
           <T className="tt-se">problems without a color name</T>:
           <span className="fw-bd">{problemsWithoutColorName.map(problem => problem.index).join(', ')}</span>
+        </div>
+      )}
+      {isJudge && balloonsEnabled && !!participantsWithoutLocation.length && (
+        <div className="jk-row gap left bc-we jk-br-ie jk-pg-sm">
+          <WarningIcon className="cr-wg" />
+          <T className="tt-se">participants without a location (set them on the members tab)</T>:
+          <span className="fw-bd">{participantsWithoutLocation.join(', ')}</span>
         </div>
       )}
       <div className="jk-row gap left bc-we jk-br-ie jk-pg-sm">

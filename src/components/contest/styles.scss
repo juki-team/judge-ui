@@ -146,13 +146,6 @@
 }
 
 // contest staff task queue (balloons, print requests)
-.staff-balloon {
-  // a dark and a light outline: the white and black balloons stay visible on the light and dark themes
-  > .jk-icon, > svg {
-    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.7));
-  }
-}
-
 .staff-task-card {
   border-left: 4px solid transparent;
   
