@@ -6,6 +6,7 @@ import {
   ProblemJudgeSummaryListResponseDto,
   UpsertContestProblemDto,
 } from './commons';
+import type { ContestStaffProblemFields, ContestStaffSettings } from './contest-staff';
 import { UpsertContestDto } from './index';
 
 export type UpsertContestProblemDtoUI = UpsertContestProblemDto & {
@@ -13,9 +14,10 @@ export type UpsertContestProblemDtoUI = UpsertContestProblemDto & {
   judge: ProblemJudgeSummaryListResponseDto,
   tags: string[],
   organization: EntityOrganizationSummaryListResponseDto,
-};
+} & ContestStaffProblemFields;
 
-export interface UpsertContestDtoUI extends Omit<UpsertContestDto, 'members'> {
+export interface UpsertContestDtoUI extends Omit<UpsertContestDto, 'members' | 'settings'> {
+  settings: UpsertContestDto['settings'] & ContestStaffSettings,
   owner: ContestDataResponseDto['owner'],
   members: EntityMembersResponseDto,
   problems: { [key: string]: UpsertContestProblemDtoUI },

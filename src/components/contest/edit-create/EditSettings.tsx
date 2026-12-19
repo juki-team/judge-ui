@@ -526,6 +526,36 @@ export const EditSettings = ({ contest, setContest }: EditContestProps) => {
                 <T className={classNames('tt-se', { 'fw-bd': contest.settings.clarifications })}>available</T>}
             />
           </div>
+          {/* the staff task queue (balloons, print requests), see https://github.com/juki-team/judge-ui/issues/10 */}
+          <div className="jk-row left gap">
+            <div className="fw-bd tt-se tx-xl cr-py"><T>staff</T>:</div>
+            <InputToggle
+              size="small"
+              checked={!!contest.settings.staffEnabled}
+              onChange={(value) => setContest(prevState => ({
+                ...prevState,
+                settings: { ...prevState.settings, staffEnabled: value },
+              }))}
+              leftLabel={<T className={classNames('tt-se', { 'fw-bd': !contest.settings.staffEnabled })}>disabled</T>}
+              rightLabel={<T className={classNames('tt-se', { 'fw-bd': !!contest.settings.staffEnabled })}>enabled</T>}
+            />
+          </div>
+          {!!contest.settings.staffEnabled && (
+            <div className="jk-row left gap">
+              <div className="fw-bd tt-se tx-xl cr-py"><T>balloons</T>:</div>
+              <InputToggle
+                size="small"
+                checked={!!contest.settings.balloonsEnabled}
+                onChange={(value) => setContest(prevState => ({
+                  ...prevState,
+                  settings: { ...prevState.settings, balloonsEnabled: value },
+                }))}
+                leftLabel={<T className={classNames('tt-se', { 'fw-bd': !contest.settings.balloonsEnabled })}>disabled</T>}
+                rightLabel={<T className={classNames('tt-se', { 'fw-bd': !!contest.settings.balloonsEnabled })}>enabled</T>}
+              />
+              <T className="tt-se tx-s cr-g3">a balloon task is created on the first accepted of every participant on every problem</T>
+            </div>
+          )}
         </div>
       )}
       <div className="jk-col gap left stretch bc-we jk-br-ie jk-pg-sm">

@@ -144,3 +144,35 @@
     }
   }
 }
+
+// contest staff task queue (balloons, print requests)
+.staff-balloon {
+  // a dark and a light outline: the white and black balloons stay visible on the light and dark themes
+  > .jk-icon, > svg {
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.7));
+  }
+}
+
+.staff-task-card {
+  border-left: 4px solid transparent;
+  
+  &.staff-task-mine {
+    border-left-color: var(--cr-py);
+  }
+  
+  &.staff-task-first-solve {
+    box-shadow: 0 0 0 2px var(--cr-io);
+  }
+  
+  .staff-task-location {
+    line-height: 1.1;
+    word-break: break-word;
+  }
+}
+
+.staff-task-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
