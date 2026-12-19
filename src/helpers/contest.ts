@@ -1,6 +1,12 @@
 import { jukiApiManager } from 'config';
 import { FIFTEEN_MINUTES, FIVE_HOURS, MAX_DATE, MIN_DATE, ONE_HOUR } from 'config/constants';
-import type { ContentResponseType, UpsertContestDto, UpsertContestDtoUI, UpsertContestProblemDtoUI } from 'types';
+import type {
+  ContentResponseType,
+  ContestStaffProblemFields,
+  UpsertContestDto,
+  UpsertContestDtoUI,
+  UpsertContestProblemDtoUI,
+} from 'types';
 import { ContestTemplate } from 'types';
 import type { ContestDataUI } from '../components/contest/view/types';
 import { cleanRequest, getMetaHeaders, isGlobalContest, roundTimestamp } from './index';
@@ -97,6 +103,7 @@ export const toUpsertContestDtoUI = (contest: ContestDataUI): UpsertContestDtoUI
       name: problem.name,
       points: problem.points,
       color: problem.color,
+      colorName: (problem as ContestStaffProblemFields).colorName ?? '',
       startsAt: problem.startsAt,
       endsAt: problem.endsAt,
       tags: problem.tags,
@@ -134,6 +141,8 @@ export const toUpsertContestDto = (entity: UpsertContestDtoUI): UpsertContestDto
       prerequisites: problem.prerequisites?.map(prerequisite => ({ ...prerequisite })) || [],
       maxAcceptedUsers: problem.maxAcceptedUsers || 0,
       group: problem.group || '',
+      // the staff fields are sent only when set, an API without the staff task queue keeps receiving the same body
+      ...(problem.colorName?.trim() ? { colorName: problem.colorName.trim() } : {}),
     };
   }
   
@@ -165,6 +174,9 @@ export const toUpsertContestDto = (entity: UpsertContestDtoUI): UpsertContestDto
       endsAt: entity.settings?.endsAt ?? 0,
       scoreboardLocked: entity.settings?.scoreboardLocked ?? true,
       upsolvingEnabled: entity.settings?.upsolvingEnabled ?? false,
+      // the staff settings are sent only when the API sent them or an admin changed them
+      ...(entity.settings?.staffEnabled !== undefined ? { staffEnabled: entity.settings.staffEnabled } : {}),
+      ...(entity.settings?.balloonsEnabled !== undefined ? { balloonsEnabled: entity.settings.balloonsEnabled } : {}),
     },
     tags: entity.tags ?? [],
     groups: entity.groups ?? {},

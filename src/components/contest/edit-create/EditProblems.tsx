@@ -25,6 +25,7 @@ import { PALLETE } from 'src/constants';
 import {
   ContestProblemBasicDataResponseDto,
   ContestProblemPrerequisiteType,
+  ContestStaffProblemFields,
   SortableItem,
   SortableItemComponent,
   UpsertContestDtoUI,
@@ -32,7 +33,10 @@ import {
 } from 'types';
 import { EditContestProps } from '../types';
 
-export const RowProblem: SortableItemComponent<ContestProblemBasicDataResponseDto, {
+// the problem of a row, with the name of the balloon color (not in @juki-team/commons yet)
+type RowProblemData = ContestProblemBasicDataResponseDto & ContestStaffProblemFields;
+
+export const RowProblem: SortableItemComponent<RowProblemData, {
   setContest: Dispatch<SetStateAction<UpsertContestDtoUI>>,
   withTime: 0 | 1 | 2,
   withPrerequisites: boolean,
@@ -126,6 +130,15 @@ export const RowProblem: SortableItemComponent<ContestProblemBasicDataResponseDt
         >
           <div style={{ color: problem.color }} className="cursor-pointer"><BalloonIcon /></div>
         </InputColor>
+      </div>
+      {/* the runners pick the balloons by name ("red", "light blue"), not by the hex value */}
+      <div className="jk-row" style={{ width: 120 }}>
+        <Input
+          expand
+          placeholder="color name"
+          value={problem.colorName ?? ''}
+          onChange={(colorName: string) => setProblemProp({ colorName })}
+        />
       </div>
       <div className="jk-row" style={{ width: 100 }}>
         <Input
@@ -407,13 +420,14 @@ const fixProblem = (
     delay: delayPrerequisites,
   } ] : [];
   
-  const value: ContestProblemBasicDataResponseDto = {
+  const value: RowProblemData = {
     index: problemIndex,
     key: problem.key,
     judge: problem.judge,
     name: problem.name,
     points: problem.points,
     color: problem.color,
+    colorName: problem.colorName ?? '',
     startsAt: cutDate(problem.startsAt),
     endsAt: cutDate(problem.endsAt),
     tags: problem.tags,
@@ -454,7 +468,7 @@ export const EditProblems = ({ contest, setContest }: EditContestProps) => {
         };
       });
   }, [ delayPrerequisites, isTypePrerequisiteIndividually, withPrerequisites ]);
-  const [ problems ] = useSyncedState<SortableItem<ContestProblemBasicDataResponseDto>[]>(parseProblems(contest.problems));
+  const [ problems ] = useSyncedState<SortableItem<RowProblemData>[]>(parseProblems(contest.problems));
   useEffect(() => {
     if (!withTime) {
       setContest(prevState => {
@@ -632,6 +646,7 @@ export const EditProblems = ({ contest, setContest }: EditContestProps) => {
             <div><T className="tt-se">id</T> <T className="tt-se">name</T></div>
           </div>
           <div className="jk-row" style={{ width: 40, color: '#164066' }}><BalloonIcon /></div>
+          <div className="jk-row fw-bd" style={{ width: 120 }}><T className="tt-se">color name</T></div>
           <div className="jk-row fw-bd tt-se" style={{ width: 100 }}><T className="tt-se">points</T></div>
           {!!withTime && (
             <>

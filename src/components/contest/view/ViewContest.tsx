@@ -30,6 +30,7 @@ import {
 } from 'hooks';
 import { type CSSProperties, type ReactNode } from 'react';
 import {
+  CONTEST_STAFF_TAB,
   ContestsTab,
   ContestTab,
   LastPathKey,
@@ -48,6 +49,8 @@ import { ViewOverview } from './overview/ViewOverview';
 import { ViewProblemContest } from './problem/ViewProblemContest';
 import { ViewProblems } from './problems/ViewProblems';
 import { ViewScoreboard } from './scoreboard/ViewScoreboard';
+import { canViewStaffTab } from './staff/helpers';
+import { ViewStaff } from './staff/ViewStaff';
 import { ViewStatistics } from './statistics/ViewStatistics';
 
 // not in the ContestTab enum of base-ui yet
@@ -224,6 +227,15 @@ export function ContestViewLayout() {
         key: CONTEST_STATISTICS_TAB,
         header: <T className="tt-ce ws-np">statistics</T>,
         body: <ViewStatistics key="statistics" contest={contest} />,
+      };
+    }
+    // the staff task queue (balloons, print requests): its admins, managers and staff members, when it is enabled. It
+    // shows only the tasks, never the scoreboard, so the staff phones do not leak the results during the freeze
+    if (canViewStaffTab(contest)) {
+      tabHeaders[CONTEST_STAFF_TAB] = {
+        key: CONTEST_STAFF_TAB,
+        header: <T className="tt-ce ws-np">staff</T>,
+        body: <ViewStaff key="staff" contest={contest} />,
       };
     }
     return tabHeaders;
