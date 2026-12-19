@@ -3,7 +3,17 @@
 import { Button, ButtonLoader, Input, InputSelect, InputToggle, Modal, SpinIcon, T, WarningIcon } from 'components';
 import { JUDGE_API_V1 } from 'config/constants';
 import { authorizedRequest, classNames, cleanRequest, isContestStaffTasksChangesWebSocketResponseEventDto } from 'helpers';
-import { useEffect, useFetcher, useJukiNotification, useMemo, useState, useSubscribe, useUserStore } from 'hooks';
+import {
+  useEffect,
+  useFetcher,
+  useJukiNotification,
+  useMemo,
+  useRef,
+  useSoundStore,
+  useState,
+  useSubscribe,
+  useUserStore,
+} from 'hooks';
 import {
   ContentResponseType,
   ContentsResponseType,
@@ -69,6 +79,25 @@ export const ViewStaff = ({ contest }: { contest: ContestDataUI }) => {
   );
   const data = useLastSuccessfulResponse(fetchedData);
   const tasks = useMemo(() => data?.success ? data.contents : [], [ data ]);
+
+  // a bell when a task needs someone (a new pending one, a released one, a balloon to retrieve), never on the first load
+  const playBell = useSoundStore(store => store.playBell);
+  const [ soundEnabled, setSoundEnabled ] = useState(true);
+  const attentionKeysRef = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!data?.success) {
+      return;
+    }
+    const attentionKeys = new Set(tasks
+      .filter(task => task.status === ContestStaffTaskStatus.PENDING
+        || (task.status === ContestStaffTaskStatus.DONE && task.flags?.retrieveBalloon))
+      .map(task => `${task.key}:${task.status}`));
+    const previousKeys = attentionKeysRef.current;
+    attentionKeysRef.current = attentionKeys;
+    if (previousKeys && soundEnabled && [ ...attentionKeys ].some(key => !previousKeys.has(key))) {
+      void playBell();
+    }
+  }, [ data, tasks, soundEnabled, playBell ]);
 
   const event: Omit<SubscribeContestStaffTasksWebSocketEventDto, 'clientId'> = {
     event: WebSocketSubscriptionEvent.SUBSCRIBE_CONTEST_STAFF_TASKS,
@@ -201,6 +230,12 @@ export const ViewStaff = ({ contest }: { contest: ContestDataUI }) => {
           onChange={onlyMine => setFilters(prev => ({ ...prev, onlyMine }))}
           leftLabel={<T className={classNames('tt-se', { 'fw-bd': !filters.onlyMine })}>all</T>}
           rightLabel={<T className={classNames('tt-se', { 'fw-bd': filters.onlyMine })}>assigned to me</T>}
+        />
+        <InputToggle
+          size="small"
+          checked={soundEnabled}
+          onChange={setSoundEnabled}
+          rightLabel={<T className={classNames('tt-se', { 'fw-bd': soundEnabled })}>sound on new tasks</T>}
         />
         <InputToggle
           size="small"

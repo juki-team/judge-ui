@@ -23,6 +23,7 @@ export {
   useSubmissionsJudging,
   useInjectTheme,
   useJukiUserSettings,
+  useSoundStore,
 } from '@juki-team/base-ui';
 export { useResizeDetector } from 'react-resize-detector';
 export { useEffect, useRef, useState, useMemo, useCallback } from 'react';
