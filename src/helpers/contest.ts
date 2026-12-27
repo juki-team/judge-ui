@@ -1,5 +1,5 @@
 import { jukiApiManager } from 'config';
-import { FIFTEEN_MINUTES, FIVE_HOURS, MAX_DATE, MIN_DATE, ONE_HOUR } from 'config/constants';
+import { FIFTEEN_MINUTES, FIVE_HOURS, JUKI_SERVICE_V2_URL, MAX_DATE, MIN_DATE, ONE_HOUR } from 'config/constants';
 import type { ContentResponseType, UpsertContestDto, UpsertContestDtoUI, UpsertContestProblemDtoUI } from 'types';
 import { ContestTemplate } from 'types';
 import type { ContestDataUI } from '../components/contest/view/types';
@@ -201,3 +201,13 @@ export async function getContestMetadata(contestKey: string) {
   
   return { title, description, cover };
 }
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// the cached requests of the clarifications of a contest (with or without organizationKey), for useMatchMutate
+export const getContestClarificationsUrlMatcher = (contestKey: string) => {
+  const base = escapeRegExp(JUKI_SERVICE_V2_URL);
+  const key = escapeRegExp(contestKey);
+  const encodedKey = escapeRegExp(encodeURIComponent(contestKey));
+  return new RegExp(`${base}/contest/(${key}|${encodedKey})/data/clarifications([?"]|$)`);
+};

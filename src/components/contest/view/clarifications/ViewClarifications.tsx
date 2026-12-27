@@ -17,26 +17,48 @@ import {
   UserNicknameLink,
 } from 'components';
 import { JUDGE_API_V1 } from 'config/constants';
-import { authorizedRequest, classNames, cleanRequest } from 'helpers';
-import { useDateFormat, useFetcher, useJukiNotification, useState, useUIStore } from 'hooks';
+import { authorizedRequest, classNames, cleanRequest, getContestClarificationsUrlMatcher, getUserKey } from 'helpers';
+import { useDateFormat, useJukiNotification, useMatchMutate, useMemo, useState, useUIStore } from 'hooks';
 import { ContentResponseType, HTTPMethod, Status } from 'types';
 import { ContestDataUI } from '../types';
+
+type ClarificationForm = {
+  clarificationId: string,
+  problemJudgeKey: string,
+  question: string,
+  answer: string,
+  public: boolean,
+  // a clarification sent by a judge (not a question of a contestant): when it is private it goes to one participant
+  sentByJudge: boolean,
+  recipientUserKey: string,
+};
 
 export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
   
   const { dtf } = useDateFormat();
   const { isAdministrator, isParticipant, isManager } = contest.user;
-  const [ clarification, setClarification ] = useState<null | {
-    clarificationId: string,
-    problemJudgeKey: string,
-    question: string,
-    answer: string,
-    public: boolean,
-  }>(null);
+  const [ clarification, setClarification ] = useState<null | ClarificationForm>(null);
   const { notifyResponse } = useJukiNotification();
-  const { mutate } = useFetcher(JUDGE_API_V1.CONTEST.CONTEST_DATA(contest.key));
+  const matchMutate = useMatchMutate();
   const { Image } = useUIStore(store => store.components);
   const isJudgeOrAdmin = isManager || isAdministrator;
+  // the participants of the contest (in an open one, the registered ones) and the contestants who asked
+  const recipientOptions = useMemo(() => {
+    const users: { [userKey: string]: string } = {};
+    for (const [ userKey, member ] of Object.entries(contest.members.participants || {})) {
+      users[userKey] = member.nickname;
+    }
+    for (const { questionUser, recipientUser } of contest.clarifications || []) {
+      for (const user of [ questionUser, recipientUser ]) {
+        if (user?.nickname && !contest.members.managers?.[getUserKey(user.nickname, user.organization.key)]) {
+          users[getUserKey(user.nickname, user.organization.key)] ??= user.nickname;
+        }
+      }
+    }
+    return Object.entries(users)
+      .sort(([ , nicknameA ], [ , nicknameB ]) => nicknameA.localeCompare(nicknameB))
+      .map(([ userKey, nickname ]) => ({ value: userKey, label: <span>{nickname}</span> }));
+  }, [ contest.members.participants, contest.members.managers, contest.clarifications ]);
   
   return (
     <div className="jk-col top jk-pg-md nowrap">
@@ -51,6 +73,8 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
                 question: '',
                 answer: '',
                 public: true,
+                sentByJudge: true,
+                recipientUserKey: '',
               })}
             >
               <T className="tt-se fw-bd">send clarification</T>
@@ -64,6 +88,8 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
                 question: '',
                 answer: '',
                 public: false,
+                sentByJudge: false,
+                recipientUserKey: '',
               })}
             >
               <T className="tt-se fw-bd">ask question</T>
@@ -101,6 +127,15 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
                           question: clarification.question,
                           answer: clarification.answer,
                           public: clarification.public,
+                          // sent by a judge: asked and answered at the same time by the same user
+                          sentByJudge: !!clarification.recipientUser || (
+                            clarification.askedAt === clarification.answeredAt
+                            && clarification.questionUser.nickname === clarification.answerUser.nickname
+                            && clarification.questionUser.organization.key === clarification.answerUser.organization.key
+                          ),
+                          recipientUserKey: clarification.recipientUser
+                            ? getUserKey(clarification.recipientUser.nickname, clarification.recipientUser.organization.key)
+                            : '',
                         });
                       }}
                       icon={!!clarification.answeredAt ? <EditIcon /> : <CommentIcon />}
@@ -157,8 +192,10 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
                       {clarification.public
                         ? <T className="tt-se">public</T>
                         : isJudgeOrAdmin
-                          ? <T className="tt-se">only for the user</T> :
-                          <T className="tt-se">only for you</T>
+                          ? clarification.recipientUser
+                            ? <><T className="tt-se">only for</T>&nbsp;<span className="fw-bd">{clarification.recipientUser.nickname}</span></>
+                            : <T className="tt-se">only for the user</T>
+                          : <T className="tt-se">only for you</T>
                       }
                     </div>
                     {!clarification.answeredAt && (
@@ -246,11 +283,28 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
                   checked={clarification.public}
                   onChange={(value) => setClarification({ ...clarification, public: value })}
                   leftLabel={
-                    <T className={classNames('tt-se', { 'fw-bd': clarification.public })}>contestant who asked</T>
+                    <T className={classNames('tt-se', { 'fw-bd': !clarification.public })}>
+                      {clarification.sentByJudge ? 'one contestant' : 'contestant who asked'}
+                    </T>
                   }
                   rightLabel={
-                    <T className={classNames('tt-se', { 'fw-bd': !clarification.public })}>all contestants</T>
+                    <T className={classNames('tt-se', { 'fw-bd': clarification.public })}>all contestants</T>
                   }
+                />
+              </div>
+            )}
+            {isJudgeOrAdmin && clarification.sentByJudge && !clarification.public && (
+              <div className="jk-form-item">
+                <InputSelect
+                  label={<T className="tt-se">contestant</T>}
+                  labelPlacement="top"
+                  options={[
+                    { value: '', label: <T className="tt-se">select a contestant</T> },
+                    ...recipientOptions,
+                  ]}
+                  selectedOption={{ value: clarification.recipientUserKey }}
+                  onChange={({ value }) => setClarification({ ...clarification, recipientUserKey: value })}
+                  expand
                 />
               </div>
             )}
@@ -266,6 +320,9 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
                       question: clarification.question,
                       answer: clarification.answer,
                       public: clarification.public,
+                      ...(clarification.sentByJudge && !clarification.public
+                        ? { recipientUserKey: clarification.recipientUserKey }
+                        : {}),
                     };
                   } else if (isParticipant) {
                     payload = {
@@ -283,7 +340,7 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
                     }));
                   if (notifyResponse(response, setLoaderStatus)) {
                     setLoaderStatus(Status.LOADING);
-                    await mutate();
+                    await matchMutate(getContestClarificationsUrlMatcher(contest.key));
                     setLoaderStatus(Status.SUCCESS);
                     setClarification(null);
                   }

@@ -1,15 +1,31 @@
 'use client';
 
 import { T } from 'components';
+import { jukiAppRoutes } from 'config';
 import { PROBLEM_VERDICT } from 'config/constants';
-import { getUserKey, isUserNotificationSubmissionWebSocketResponseEventDto } from 'helpers';
-import { useJukiNotification, useSubscribe, useUserStore } from 'hooks';
-import { ProblemVerdict, SubscribeUserNotificationWebsocketEventDto, WebSocketSubscriptionEvent } from 'types';
+import {
+  getContestClarificationsUrlMatcher,
+  getUserKey,
+  isUserNotificationContestClarificationWebSocketResponseEventDto,
+  isUserNotificationSubmissionWebSocketResponseEventDto,
+} from 'helpers';
+import { useJukiNotification, useMatchMutate, useSubscribe, useUIStore, useUserStore } from 'hooks';
+import {
+  ContestClarificationNotificationType,
+  ContestTab,
+  ProblemVerdict,
+  SubscribeUserNotificationWebsocketEventDto,
+  WebSocketSubscriptionEvent,
+} from 'types';
+
+const MAX_CLARIFICATION_TEXT_LENGTH = 160;
 
 export function UserNotificationProvider({}) {
   const userNickname = useUserStore(store => store.user.nickname);
   const userOrganizationKey = useUserStore(store => store.user.organization.key);
-  const { addSuccessNotification, addErrorNotification } = useJukiNotification();
+  const { addSuccessNotification, addErrorNotification, addInfoNotification } = useJukiNotification();
+  const mutate = useMatchMutate();
+  const Link = useUIStore(store => store.components.Link);
   const event: Omit<SubscribeUserNotificationWebsocketEventDto, 'clientId'> = {
     event: WebSocketSubscriptionEvent.SUBSCRIBE_USER_NOTIFICATION,
     userKey: getUserKey(userNickname, userOrganizationKey),
@@ -18,6 +34,36 @@ export function UserNotificationProvider({}) {
   useSubscribe(
     event,
     (data) => {
+      // a question (to the judges) or an answer / clarification of a judge (to the contestants) of a contest
+      if (isUserNotificationContestClarificationWebSocketResponseEventDto(data)) {
+        const { contestKey, contestName, type, problemIndex, problemJudgeKey, text, public: isPublic } = data.content;
+        void mutate(getContestClarificationsUrlMatcher(contestKey));
+        const title = type === ContestClarificationNotificationType.QUESTION
+          ? 'new question'
+          : isPublic ? 'new clarification' : 'new clarification for you';
+        const shortText = text.length > MAX_CLARIFICATION_TEXT_LENGTH
+          ? `${text.slice(0, MAX_CLARIFICATION_TEXT_LENGTH)}…`
+          : text;
+        addInfoNotification(
+          <div className="jk-col left stretch gap">
+            <T className="tt-se fw-bd">{title}</T>
+            <div className="tx-t jk-row left"><T className="tt-se">contest</T>: {contestName}</div>
+            <div className="tx-t jk-row left">
+              {problemJudgeKey
+                ? <><T className="tt-se">problem</T>: {problemIndex || problemJudgeKey}</>
+                : <T className="tt-se">general</T>}
+            </div>
+            {!!shortText && <div className="tx-s" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{shortText}</div>}
+            <Link
+              href={jukiAppRoutes.JUDGE().contests.view({ key: contestKey, tab: ContestTab.CLARIFICATIONS })}
+              className="link tx-s"
+            >
+              <T className="tt-se">see clarifications</T>
+            </Link>
+          </div>,
+        );
+        return;
+      }
       if (isUserNotificationSubmissionWebSocketResponseEventDto(data)) {
         const contest = data.content.contest;
         const verdict = data.content.verdict;

@@ -1,4 +1,5 @@
 export {
+  ContestClarificationNotificationType,
   ErrorCode,
   Judge,
   ProblemScoringMode,

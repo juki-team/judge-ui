@@ -24,6 +24,7 @@ export {
   consoleInfo,
   getUserKey,
   isUserNotificationSubmissionWebSocketResponseEventDto,
+  isUserNotificationContestClarificationWebSocketResponseEventDto,
 } from '@juki-team/commons';
 
 export {
