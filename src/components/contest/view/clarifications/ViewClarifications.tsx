@@ -19,7 +19,7 @@ import {
 import { JUDGE_API_V1 } from 'config/constants';
 import { authorizedRequest, classNames, cleanRequest, getContestClarificationsUrlMatcher, getUserKey } from 'helpers';
 import { useDateFormat, useJukiNotification, useMatchMutate, useMemo, useState, useUIStore } from 'hooks';
-import { ContentResponseType, HTTPMethod, Status } from 'types';
+import { ContentResponseType, ContestClarificationResponseDto, HTTPMethod, Status } from 'types';
 import { ContestDataUI } from '../types';
 
 type ClarificationForm = {
@@ -33,32 +33,178 @@ type ClarificationForm = {
   recipientUserKey: string,
 };
 
-export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
-  
-  const { dtf } = useDateFormat();
+// sent by a judge (not a question of a contestant): asked and answered at the same time by the same user
+const isSentByJudge = (clarification: ContestClarificationResponseDto) => !!clarification.recipientUser || (
+  clarification.askedAt === clarification.answeredAt
+  && clarification.questionUser.nickname === clarification.answerUser.nickname
+  && clarification.questionUser.organization.key === clarification.answerUser.organization.key
+);
+
+const ClarificationModal = ({ contest, clarification, setClarification }: {
+  contest: ContestDataUI,
+  clarification: ClarificationForm,
+  setClarification: (clarification: ClarificationForm | null) => void,
+}) => {
   const { isAdministrator, isParticipant, isManager } = contest.user;
-  const [ clarification, setClarification ] = useState<null | ClarificationForm>(null);
+  const isJudgeOrAdmin = isManager || isAdministrator;
   const { notifyResponse } = useJukiNotification();
   const matchMutate = useMatchMutate();
-  const { Image } = useUIStore(store => store.components);
-  const isJudgeOrAdmin = isManager || isAdministrator;
   // the participants of the contest (in an open one, the registered ones) and the contestants who asked
   const recipientOptions = useMemo(() => {
     const users: { [userKey: string]: string } = {};
     for (const [ userKey, member ] of Object.entries(contest.members.participants || {})) {
       users[userKey] = member.nickname;
     }
-    for (const { questionUser, recipientUser } of contest.clarifications || []) {
-      for (const user of [ questionUser, recipientUser ]) {
-        if (user?.nickname && !contest.members.managers?.[getUserKey(user.nickname, user.organization.key)]) {
-          users[getUserKey(user.nickname, user.organization.key)] ??= user.nickname;
-        }
+    for (const item of contest.clarifications || []) {
+      const user = isSentByJudge(item) ? item.recipientUser : item.questionUser;
+      if (user?.nickname) {
+        users[getUserKey(user.nickname, user.organization.key)] ??= user.nickname;
       }
     }
     return Object.entries(users)
       .sort(([ , nicknameA ], [ , nicknameB ]) => nicknameA.localeCompare(nicknameB))
       .map(([ userKey, nickname ]) => ({ value: userKey, label: <span>{nickname}</span> }));
-  }, [ contest.members.participants, contest.members.managers, contest.clarifications ]);
+  }, [ contest.members.participants, contest.clarifications ]);
+
+  return (
+    <Modal isOpen onClose={() => setClarification(null)} closeIcon>
+      <div className="jk-pg-md jk-col gap stretch">
+        <h3><T className="tt-se">clarification</T></h3>
+        <div className="jk-form-item">
+          <InputSelect
+            label={<T className="tt-se">problem</T>}
+            labelPlacement="top"
+            options={[
+              { value: '', label: <T className="tt-se">general</T> },
+              ...(Object.values(contest.problems)
+                .map(problem => ({
+                  value: problem.key,
+                  label: <>
+                    <span
+                      className="fw-bd"
+                    >{problem.index}</span>
+                    - {problem.name} ({problem.judge.key} {problem.key})
+                  </>,
+                }))),
+            ]}
+            selectedOption={{
+              value: clarification.problemJudgeKey,
+              label: clarification.problemJudgeKey === '' || Object.values(contest.problems).map(problem => problem.key).includes(clarification.problemJudgeKey)
+                ? undefined
+                : <T className="tt-se">problem not found</T>,
+            }}
+            onChange={({ value }) => setClarification({ ...clarification, problemJudgeKey: value })}
+            expand
+          />
+        </div>
+        <div className="jk-form-item">
+          <Input
+            label={<T className="tt-se">question</T>}
+            labelPlacement="top"
+            onChange={question => setClarification({ ...clarification, question })}
+            value={clarification.question}
+          />
+        </div>
+        {isJudgeOrAdmin && (
+          <div className="jk-form-item">
+            <label>
+              <div className="jk-row left gap"><T className="fw-bd tt-se">answer</T></div>
+            </label>
+            <MdMathEditor
+              onChange={answer => setClarification({ ...clarification, answer })}
+              value={clarification.answer || '\n\n'}
+              informationButton
+              enableTextPlain
+              enableImageUpload
+              enableIA
+            />
+          </div>
+        )}
+        {isJudgeOrAdmin && (
+          <div>
+            <T className="tt-se fw-bd">visible for</T>
+            <InputToggle
+              checked={clarification.public}
+              onChange={(value) => setClarification({ ...clarification, public: value })}
+              leftLabel={
+                <T className={classNames('tt-se', { 'fw-bd': !clarification.public })}>
+                  {clarification.sentByJudge ? 'one contestant' : 'contestant who asked'}
+                </T>
+              }
+              rightLabel={
+                <T className={classNames('tt-se', { 'fw-bd': clarification.public })}>all contestants</T>
+              }
+            />
+          </div>
+        )}
+        {isJudgeOrAdmin && clarification.sentByJudge && !clarification.public && (
+          <div className="jk-form-item">
+            <InputSelect
+              label={<T className="tt-se">contestant</T>}
+              labelPlacement="top"
+              options={[
+                { value: '', label: <T className="tt-se">select a contestant</T> },
+                ...recipientOptions,
+              ]}
+              selectedOption={{ value: clarification.recipientUserKey }}
+              onChange={({ value }) => setClarification({ ...clarification, recipientUserKey: value })}
+              expand
+            />
+          </div>
+        )}
+        <div className="jk-row right gap">
+          <Button type="secondary" onClick={() => setClarification(null)}><T>cancel</T></Button>
+          <ButtonLoader
+            onClick={async (setLoaderStatus) => {
+              setLoaderStatus(Status.LOADING);
+              let payload = {};
+              if (isJudgeOrAdmin) {
+                payload = {
+                  problemJudgeKey: clarification.problemJudgeKey,
+                  question: clarification.question,
+                  answer: clarification.answer,
+                  public: clarification.public,
+                  ...(clarification.sentByJudge && !clarification.public
+                    ? { recipientUserKey: clarification.recipientUserKey }
+                    : {}),
+                };
+              } else if (isParticipant) {
+                payload = {
+                  problemJudgeKey: clarification.problemJudgeKey,
+                  question: clarification.question,
+                };
+              }
+              const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(
+                clarification.clarificationId
+                  ? JUDGE_API_V1.CONTEST.ANSWER_CLARIFICATION(contest.key + '', clarification.clarificationId)
+                  : JUDGE_API_V1.CONTEST.CLARIFICATION(contest.key as string),
+                {
+                  method: clarification.clarificationId ? HTTPMethod.PUT : HTTPMethod.POST,
+                  body: JSON.stringify(payload),
+                }));
+              if (notifyResponse(response, setLoaderStatus)) {
+                setLoaderStatus(Status.LOADING);
+                await matchMutate(getContestClarificationsUrlMatcher(contest.key));
+                setLoaderStatus(Status.SUCCESS);
+                setClarification(null);
+              }
+            }}
+          >
+            <T>send</T>
+          </ButtonLoader>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
+  
+  const { dtf } = useDateFormat();
+  const { isAdministrator, isParticipant, isManager } = contest.user;
+  const [ clarification, setClarification ] = useState<null | ClarificationForm>(null);
+  const { Image } = useUIStore(store => store.components);
+  const isJudgeOrAdmin = isManager || isAdministrator;
   
   return (
     <div className="jk-col top jk-pg-md nowrap">
@@ -98,8 +244,8 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
         )}
       </div>
       <div className="jk-pg-md jk-col stretch gap">
-        {contest?.clarifications
-          ?.sort((c1, c2) => {
+        {[ ...(contest?.clarifications ?? []) ]
+          .sort((c1, c2) => {
             if (c2?.answeredAt === c1?.answeredAt) {
               return 0;
             }
@@ -128,11 +274,7 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
                           answer: clarification.answer,
                           public: clarification.public,
                           // sent by a judge: asked and answered at the same time by the same user
-                          sentByJudge: !!clarification.recipientUser || (
-                            clarification.askedAt === clarification.answeredAt
-                            && clarification.questionUser.nickname === clarification.answerUser.nickname
-                            && clarification.questionUser.organization.key === clarification.answerUser.organization.key
-                          ),
+                          sentByJudge: isSentByJudge(clarification),
                           recipientUserKey: clarification.recipientUser
                             ? getUserKey(clarification.recipientUser.nickname, clarification.recipientUser.organization.key)
                             : '',
@@ -223,134 +365,11 @@ export const ViewClarifications = ({ contest }: { contest: ContestDataUI }) => {
           })}
       </div>
       {clarification && (
-        <Modal isOpen onClose={() => setClarification(null)} closeIcon>
-          <div className="jk-pg-md jk-col gap stretch">
-            <h3><T className="tt-se">clarification</T></h3>
-            <div className="jk-form-item">
-              <InputSelect
-                label={<T className="tt-se">problem</T>}
-                labelPlacement="top"
-                options={[
-                  { value: '', label: <T className="tt-se">general</T> },
-                  ...(Object.values(contest.problems)
-                    .map(problem => ({
-                      value: problem.key,
-                      label: <>
-                        <span
-                          className="fw-bd"
-                        >{problem.index}</span>
-                        - {problem.name} ({problem.judge.key} {problem.key})
-                      </>,
-                    }))),
-                ]}
-                selectedOption={{
-                  value: clarification.problemJudgeKey,
-                  label: clarification.problemJudgeKey === '' || Object.values(contest.problems).map(problem => problem.key).includes(clarification.problemJudgeKey)
-                    ? undefined
-                    : <T className="tt-se">problem not found</T>,
-                }}
-                onChange={({ value }) => setClarification({ ...clarification, problemJudgeKey: value })}
-                expand
-              />
-            </div>
-            <div className="jk-form-item">
-              <Input
-                label={<T className="tt-se">question</T>}
-                labelPlacement="top"
-                onChange={question => setClarification({ ...clarification, question })}
-                value={clarification.question}
-              />
-            </div>
-            {isJudgeOrAdmin && (
-              <div className="jk-form-item">
-                <label>
-                  <div className="jk-row left gap"><T className="fw-bd tt-se">answer</T></div>
-                </label>
-                <MdMathEditor
-                  onChange={answer => setClarification({ ...clarification, answer })}
-                  value={clarification.answer || '\n\n'}
-                  informationButton
-                  enableTextPlain
-                  enableImageUpload
-                  enableIA
-                />
-              </div>
-            )}
-            {isJudgeOrAdmin && (
-              <div>
-                <T className="tt-se fw-bd">visible for</T>
-                <InputToggle
-                  checked={clarification.public}
-                  onChange={(value) => setClarification({ ...clarification, public: value })}
-                  leftLabel={
-                    <T className={classNames('tt-se', { 'fw-bd': !clarification.public })}>
-                      {clarification.sentByJudge ? 'one contestant' : 'contestant who asked'}
-                    </T>
-                  }
-                  rightLabel={
-                    <T className={classNames('tt-se', { 'fw-bd': clarification.public })}>all contestants</T>
-                  }
-                />
-              </div>
-            )}
-            {isJudgeOrAdmin && clarification.sentByJudge && !clarification.public && (
-              <div className="jk-form-item">
-                <InputSelect
-                  label={<T className="tt-se">contestant</T>}
-                  labelPlacement="top"
-                  options={[
-                    { value: '', label: <T className="tt-se">select a contestant</T> },
-                    ...recipientOptions,
-                  ]}
-                  selectedOption={{ value: clarification.recipientUserKey }}
-                  onChange={({ value }) => setClarification({ ...clarification, recipientUserKey: value })}
-                  expand
-                />
-              </div>
-            )}
-            <div className="jk-row right gap">
-              <Button type="secondary" onClick={() => setClarification(null)}><T>cancel</T></Button>
-              <ButtonLoader
-                onClick={async (setLoaderStatus) => {
-                  setLoaderStatus(Status.LOADING);
-                  let payload = {};
-                  if (isJudgeOrAdmin) {
-                    payload = {
-                      problemJudgeKey: clarification.problemJudgeKey,
-                      question: clarification.question,
-                      answer: clarification.answer,
-                      public: clarification.public,
-                      ...(clarification.sentByJudge && !clarification.public
-                        ? { recipientUserKey: clarification.recipientUserKey }
-                        : {}),
-                    };
-                  } else if (isParticipant) {
-                    payload = {
-                      problemJudgeKey: clarification.problemJudgeKey,
-                      question: clarification.question,
-                    };
-                  }
-                  const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(
-                    clarification.clarificationId
-                      ? JUDGE_API_V1.CONTEST.ANSWER_CLARIFICATION(contest.key + '', clarification.clarificationId)
-                      : JUDGE_API_V1.CONTEST.CLARIFICATION(contest.key as string),
-                    {
-                      method: clarification.clarificationId ? HTTPMethod.PUT : HTTPMethod.POST,
-                      body: JSON.stringify(payload),
-                    }));
-                  if (notifyResponse(response, setLoaderStatus)) {
-                    setLoaderStatus(Status.LOADING);
-                    await matchMutate(getContestClarificationsUrlMatcher(contest.key));
-                    setLoaderStatus(Status.SUCCESS);
-                    setClarification(null);
-                  }
-                }}
-              >
-                <T>send</T>
-              </ButtonLoader>
-            </div>
-          </div>
-        </Modal>
+        <ClarificationModal
+          contest={contest}
+          clarification={clarification}
+          setClarification={setClarification}
+        />
       )}
     </div>
   );

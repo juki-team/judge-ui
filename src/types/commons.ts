@@ -101,6 +101,7 @@ export type {
   ContestEventsResponseDto,
   ContestMembersResponseDto,
   ContestClarificationsResponseDto,
+  ContestClarificationResponseDto,
   MetadataResponseDto,
   ScoreboardHistoryResponseDto,
   GroupByTimestampKey,
