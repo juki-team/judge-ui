@@ -11,7 +11,8 @@ export const get = async <T extends ContentResponseType<any> | ContentsResponseT
     
     const cookieStore = await cookies();
     
-    const host = headersStore.get('host') || '';
+    // the default port is dropped: browsers never send it and the API rejects an origin with a port
+    const host = (headersStore.get('host') || '').replace(/:443$/, '');
     const protocol = headersStore.get('x-forwarded-proto') ?? 'https';
     const origin = `${protocol}://${host}`;
     const cookieHeader = cookieStore
