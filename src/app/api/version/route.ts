@@ -4,5 +4,5 @@ import pkg from '../../../../package.json';
 const { version } = pkg;
 
 export function GET() {
-  return Response.json(contentResponse('ok', { version }));
+  return Response.json(contentResponse('ok', { version, commit: process.env.GIT_COMMIT }));
 }

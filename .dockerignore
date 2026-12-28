@@ -1,4 +1,8 @@
 .git
+# next.config reads the commit of the build from these
+!.git/HEAD
+!.git/packed-refs
+!.git/refs/heads
 .idea
 .next
 node_modules
