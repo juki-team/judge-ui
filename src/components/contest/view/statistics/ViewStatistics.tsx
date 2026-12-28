@@ -2,7 +2,7 @@
 
 import { ONE_MINUTE } from '@juki-team/commons';
 import { InputToggle, MultiSelect, Select, SpinIcon, T } from 'components';
-import { JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
 import { classNames } from 'helpers';
 import { useFetcher, useMemo, useState } from 'hooks';
 import dynamic from 'next/dynamic';
@@ -89,13 +89,16 @@ export const ViewStatistics = ({ contest }: { contest: ContestDataUI }) => {
   }, [ timeRange, startsAt, frozenAt, endsAt ]);
 
   const { data: fetchedData, isLoading } = useFetcher<ContentResponseType<ContestStatisticsResponseDto>>(
-    JUDGE_API_V1.CONTEST.STATISTICS(contest.key, {
-      problemKeys,
-      languages,
-      from,
-      to,
-      participantsOnly: isJudge ? participantsOnly : true,
-    }),
+    jukiApiManager.API_V2.contest.getStatistics({
+      params: {
+        key: contest.key,
+        problemKeys,
+        languages,
+        from,
+        to,
+        participantsOnly: isJudge ? participantsOnly : true,
+      },
+    }).url,
   );
   const data = useLastSuccessfulResponse(fetchedData);
   const statistics = data?.success ? data.content : null;

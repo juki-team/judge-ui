@@ -1,7 +1,8 @@
 'use client';
 
 import { Button, ButtonLoader, DataViewer, FullscreenExitIcon, FullscreenIcon, T, TimerDisplay } from 'components';
-import { DEFAULT_DATA_VIEWER_PROPS, JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
+import { DEFAULT_DATA_VIEWER_PROPS } from 'config/constants';
 import { authorizedRequest, cleanRequest, getUserKey } from 'helpers';
 import { useDataViewerRequester, useFetcher, useI18nStore, useJukiNotification, usePageStore, useUIStore } from 'hooks';
 import { useEffect, useMemo, useState } from 'react';
@@ -10,7 +11,6 @@ import {
   ContentsResponseType,
   ContestDataResponseDto,
   DataViewerHeadersType,
-  HTTPMethod,
   QueryParam,
   ScoreboardResponseDto,
   Status,
@@ -41,7 +41,7 @@ export const ViewDynamicScoreboard = ({ contest, onClose, reloadContest }: ViewD
     // request: requestScoreboardFinal,
     // isLoading: isLoadingScoreboardFinal,
     // reload: reloadScoreboardFinal,
-  } = useFetcher<ContentsResponseType<ScoreboardResponseDto>>(JUDGE_API_V1.CONTEST.SCOREBOARD(contest?.key, true, true));
+  } = useFetcher<ContentsResponseType<ScoreboardResponseDto>>(jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contest?.key, unfrozen: true, official: true } }).url);
   const scoreboardResponseFinal: ScoreboardResponseDto[] = useMemo(() => (responseScoreboardFinal?.success ? responseScoreboardFinal.contents : []), [ responseScoreboardFinal ]);
   const columns: DataViewerHeadersType<ScoreboardResponseDtoUI>[] = useMemo(() => {
     const base: DataViewerHeadersType<ScoreboardResponseDtoUI>[] = [
@@ -63,7 +63,7 @@ export const ViewDynamicScoreboard = ({ contest, onClose, reloadContest }: ViewD
     request,
     setLoaderStatusRef,
   } = useDataViewerRequester<ContentResponseType<{ content: ScoreboardResponseDto[], timestamp: number }[]>>(
-    () => JUDGE_API_V1.CONTEST.SCOREBOARD_HISTORY(contest?.key),
+    () => jukiApiManager.API_V2.contest.getScoreboardHistory({ params: { key: contest?.key } }).url,
   );
   const [ trigger, setTrigger ] = useState(0);
   const [ index, setIndex ] = useState(0);
@@ -186,9 +186,8 @@ export const ViewDynamicScoreboard = ({ contest, onClose, reloadContest }: ViewD
       size="tiny"
       onClick={async (setLoaderStatus) => {
         setLoaderStatus(Status.LOADING);
-        const response = cleanRequest<ContentResponseType<string>>(
-          await authorizedRequest(JUDGE_API_V1.CONTEST.RECALCULATE_SCOREBOARD_HISTORY(contest?.key), { method: HTTPMethod.POST }),
-        );
+        const { url, ...options } = jukiApiManager.API_V2.contest.recalculateScoreboardHistory({ params: { key: contest?.key } });
+        const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(url, options));
         if (notifyResponse(response, setLoaderStatus)) {
           setTrigger(Date.now());
         }

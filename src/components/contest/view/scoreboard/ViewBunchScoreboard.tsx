@@ -1,7 +1,8 @@
 'use client';
 
 import { DataViewer, InputToggle, Select, T, useContest } from 'components';
-import { DEFAULT_DATA_VIEWER_PROPS, JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
+import { DEFAULT_DATA_VIEWER_PROPS } from 'config/constants';
 import { classNames, downloadDataTableAsCsvFile, downloadSheetDataAsXlsxFile, getUserKey } from 'helpers';
 import { useDataViewerRequester, useI18nStore, usePageStore, useUIStore, useUserStore } from 'hooks';
 import { useMemo, useState } from 'react';
@@ -99,89 +100,89 @@ const useScores = (contestsKeys: string[], unfrozen: boolean) => {
     data: response1,
     request: request1,
     isLoading: isLoading1,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[0] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[0], unfrozen, true) : null);
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[0] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[0], unfrozen, official: true } }).url : null);
   // const {
   //   data: responseUnofficial1,
   //   request: requestUnofficial1,
   //   isLoading: isLoadingUnofficial1,
-  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[0] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[0], unfrozen, false) : null);
+  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[0] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[0], unfrozen, official: false } }).url : null);
   
   const {
     data: response2,
     request: request2,
     isLoading: isLoading2,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[1] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[1], unfrozen, true) : null);
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[1] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[1], unfrozen, official: true } }).url : null);
   // const {
   //   data: responseUnofficial2,
   //   request: requestUnofficial2,
   //   isLoading: isLoadingUnofficial2,
-  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[1] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[1], unfrozen, false) : null);
+  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[1] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[1], unfrozen, official: false } }).url : null);
   
   const {
     data: response3,
     request: request3,
     isLoading: isLoading3,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[2] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[2], unfrozen, true) : null);
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[2] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[2], unfrozen, official: true } }).url : null);
   // const {
   //   data: responseUnofficial3,
   //   request: requestUnofficial3,
   //   isLoading: isLoadingUnofficial3,
-  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[2] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[2], unfrozen, false) : null);
+  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[2] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[2], unfrozen, official: false } }).url : null);
   
   const {
     data: response4,
     request: request4,
     isLoading: isLoading4,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[3] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[3], unfrozen, true) : null);
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[3] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[3], unfrozen, official: true } }).url : null);
   // const {
   //   data: responseUnofficial4,
   //   request: requestUnofficial4,
   //   isLoading: isLoadingUnofficial4,
-  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[3] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[3], unfrozen, false) : null);
+  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[3] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[3], unfrozen, official: false } }).url : null);
   
   const {
     data: response5,
     request: request5,
     isLoading: isLoading5,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[4] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[4], unfrozen, true) : null);
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[4] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[4], unfrozen, official: true } }).url : null);
   // const {
   //   data: responseUnofficial5,
   //   request: requestUnofficial5,
   //   isLoading: isLoadingUnofficial5,
-  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[4] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[4], unfrozen, false) : null);
+  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[4] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[4], unfrozen, official: false } }).url : null);
   
   const {
     data: response6,
     request: request6,
     isLoading: isLoading6,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[5] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[5], unfrozen, true) : null);
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[5] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[5], unfrozen, official: true } }).url : null);
   // const {
   //   data: responseUnofficial6,
   //   request: requestUnofficial6,
   //   isLoading: isLoadingUnofficial6,
-  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[5] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[5], unfrozen, false) : null);
+  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[5] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[5], unfrozen, official: false } }).url : null);
   
   const {
     data: response7,
     request: request7,
     isLoading: isLoading7,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[6] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[6], unfrozen, true) : null);
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[6] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[6], unfrozen, official: true } }).url : null);
   // const {
   //   data: responseUnofficial7,
   //   request: requestUnofficial7,
   //   isLoading: isLoadingUnofficial7,
-  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[6] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[6], unfrozen, false) : null);
+  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[6] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[6], unfrozen, official: false } }).url : null);
   
   const {
     data: response8,
     request: request8,
     isLoading: isLoading8,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[7] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[7], unfrozen, true) : null);
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[7] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[7], unfrozen, official: true } }).url : null);
   // const {
   //   data: responseUnofficial8,
   //   request: requestUnofficial8,
   //   isLoading: isLoadingUnofficial8,
-  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[7] ? JUDGE_API_V1.CONTEST.SCOREBOARD(contestsKeys[7], unfrozen, false) : null);
+  // } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => contestsKeys[7] ? jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contestsKeys[7], unfrozen, official: false } }).url : null);
   
   const data: BunchScoreboardResponseDtoUI[] = useMemo(() => [
       ...([

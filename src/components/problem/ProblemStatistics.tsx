@@ -2,7 +2,8 @@
 import { padStart } from '@juki-team/commons';
 
 import { BarChart, Button, LineChart, T } from 'components';
-import { JUDGE_API_V1, MONTH_NAMES } from 'config/constants';
+import { jukiApiManager } from 'config';
+import { MONTH_NAMES } from 'config/constants';
 import { classNames, showOfDateDisplayType } from 'helpers';
 import { useFetcher, useI18nStore, usePageStore, useState } from 'hooks';
 import { i18n } from 'i18next';
@@ -98,7 +99,9 @@ export const ProblemStatistics = ({ problem }: { problem: ProblemDataResponseDto
   
   const {
     data,
-  } = useFetcher<ContentResponseType<StatisticsProblemResponseDto>>(JUDGE_API_V1.PROBLEM.STATISTICS(problem.key, 0, now, groupBy));
+  } = useFetcher<ContentResponseType<StatisticsProblemResponseDto>>(
+    jukiApiManager.API_V2.statistics.getProblemStats({ params: { problemKey: problem.key, startsAt: 0, endsAt: now, groupBy } }).url,
+  );
   const t = useI18nStore(store => store.i18n.t);
   // derived in the selector: re-render only when the layout flips, not on every resize event
   const oneColumn = usePageStore(store => store.viewPort.height < 900 || store.viewPort.screen === 'sm');

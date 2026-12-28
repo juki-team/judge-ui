@@ -1,13 +1,12 @@
 'use client';
 
 import { ButtonLoader, Input, T, TextArea, WarningIcon } from 'components';
-import { JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
 import { authorizedRequest, cleanRequest } from 'helpers';
 import { useEffect, useJukiNotification, useMemo, useState } from 'hooks';
 import {
   ContentResponseType,
   type ContestParticipantsLocationsResponseDto,
-  HTTPMethod,
   Status,
   type UpsertContestParticipantsLocationsDto,
 } from 'types';
@@ -64,10 +63,8 @@ export const ContestParticipantsLocations = ({ contest, reloadContest }: Contest
 
   const save = async (setLoaderStatus: (status: Status) => void, body: UpsertContestParticipantsLocationsDto) => {
     setLoaderStatus(Status.LOADING);
-    const response = cleanRequest<ContentResponseType<ContestParticipantsLocationsResponseDto>>(await authorizedRequest(
-      JUDGE_API_V1.CONTEST.PARTICIPANTS_LOCATIONS(contest.key),
-      { method: HTTPMethod.PUT, body: JSON.stringify(body) },
-    ));
+    const { url, ...options } = jukiApiManager.API_V2.contest.updateParticipantsLocations({ params: { key: contest.key }, body });
+    const response = cleanRequest<ContentResponseType<ContestParticipantsLocationsResponseDto>>(await authorizedRequest(url, options));
     if (notifyResponse(response, setLoaderStatus) && response.success) {
       setUnknownNicknames(response.content.unknownNicknames);
       await reloadContest?.();

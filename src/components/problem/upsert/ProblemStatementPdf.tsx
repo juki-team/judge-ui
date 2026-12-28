@@ -1,5 +1,5 @@
 import { ButtonLoader, Input, T } from 'components';
-import { JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
 import { authorizedRequest, cleanRequest } from 'helpers';
 import { useJukiNotification, useState } from 'hooks';
 import { type Dispatch, type SetStateAction } from 'react';
@@ -32,10 +32,9 @@ export const ProblemStatementPdf = ({ problem, setProblem, language }: ProblemSt
           onClick={async (setLoader) => {
             setLoader(Status.LOADING);
             try {
+              const { url, ...options } = jukiApiManager.API_V2.problem.publishStatementPdf();
               const response = cleanRequest<ContentResponseType<{ pdfUrl: string, signedUrl: string }>>(
-                await authorizedRequest(
-                  JUDGE_API_V1.PROBLEM.POST_PDF(),
-                  { method: HTTPMethod.POST }),
+                await authorizedRequest(url, options),
               );
               
               if (!response.success) {

@@ -1,7 +1,8 @@
 'use client';
 
 import { DataViewer, Field, FieldText, T, TextHeadCell, TwoContentLayout, UserNicknameLink } from 'components';
-import { DEFAULT_DATA_VIEWER_PROPS, JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
+import { DEFAULT_DATA_VIEWER_PROPS } from 'config/constants';
 import { oneTab } from 'helpers';
 import { useDataViewerRequester, useMemo, usePageStore, useUIStore } from 'hooks';
 import { ContentsResponseType, DataViewerHeadersType, QueryParam, UserRankResponseDto } from 'types';
@@ -117,7 +118,7 @@ function Ranking() {
     request,
     setLoaderStatusRef,
   } = useDataViewerRequester<ContentsResponseType<UserRankResponseDto>>(
-    () => JUDGE_API_V1.RANKING.LIST(),
+    () => jukiApiManager.API_V2.rank.getList().url,
     { refreshInterval: 5 * 60 * 1000 },
   );
   

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, ButtonLoader, Input, InputSelect, InputToggle, Modal, SpinIcon, T, WarningIcon } from 'components';
-import { JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
 import { authorizedRequest, classNames, cleanRequest, isContestStaffTasksChangesWebSocketResponseEventDto } from 'helpers';
 import {
   useEffect,
@@ -17,7 +17,6 @@ import {
 import {
   ContentResponseType,
   ContentsResponseType,
-  HTTPMethod,
   Status,
   SubscribeContestStaffTasksWebSocketEventDto,
   WebSocketSubscriptionEvent,
@@ -74,7 +73,7 @@ export const ViewStaff = ({ contest }: { contest: ContestDataUI }) => {
   }, []);
 
   const { data: fetchedData, isLoading, mutate } = useFetcher<ContentsResponseType<ContestStaffTaskResponseDto>>(
-    JUDGE_API_V1.CONTEST.STAFF_TASKS(contest.key),
+    jukiApiManager.API_V2.contest.staff.getTasks({ params: { key: contest.key } }).url,
     { refreshInterval: STAFF_TASKS_REFRESH_INTERVAL },
   );
   const data = useLastSuccessfulResponse(fetchedData);
@@ -135,10 +134,11 @@ export const ViewStaff = ({ contest }: { contest: ContestDataUI }) => {
     body: ContestStaffTaskActionDto = {},
   ) => {
     setLoaderStatus(Status.LOADING);
-    const response = cleanRequest<ContentResponseType<ContestStaffTaskResponseDto>>(await authorizedRequest(
-      JUDGE_API_V1.CONTEST.STAFF_TASK_ACTION(contest.key, task.key, action),
-      { method: HTTPMethod.POST, body: JSON.stringify(body) },
-    ));
+    const { url, ...options } = jukiApiManager.API_V2.contest.staff.applyTaskAction({
+      params: { key: contest.key, taskKey: task.key, action },
+      body,
+    });
+    const response = cleanRequest<ContentResponseType<ContestStaffTaskResponseDto>>(await authorizedRequest(url, options));
     // on a conflict (another staff member took the task first) the API answers with an error: the queue is reloaded
     // anyway to show the current state
     const success = notifyResponse(response, setLoaderStatus);

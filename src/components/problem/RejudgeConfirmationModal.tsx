@@ -1,10 +1,10 @@
 'use client';
 
 import { Button, ButtonLoader, Modal, SpinIcon, T } from 'components';
+import { jukiApiManager } from 'config';
 import { authorizedRequest, cleanRequest } from 'helpers';
 import { useFetcher, useJukiNotification } from 'hooks';
-import { JUDGE_API_V1 } from 'src/constants';
-import { BasicModalProps, ContentResponseType, HTTPMethod, Status, SubmissionRunStatus } from 'types';
+import { BasicModalProps, ContentResponseType, Status, SubmissionRunStatus } from 'types';
 
 interface RejudgeConfirmationModalProps extends BasicModalProps {
   problemKey: string,
@@ -16,7 +16,7 @@ export const RejudgeConfirmationModal = ({ problemKey, ...props }: RejudgeConfir
   const { addSuccessNotification, addErrorNotification } = useJukiNotification();
   const { data, isLoading } = useFetcher<ContentResponseType<{
     count: number
-  }>>(props.isOpen ? JUDGE_API_V1.REJUDGE.PROBLEM_COUNT(problemKey) : null);
+  }>>(props.isOpen ? jukiApiManager.API_V2.rejudge.getProblemCount({ params: { problemKey } }).url : null);
   
   if (isLoading) {
     return (
@@ -47,13 +47,12 @@ export const RejudgeConfirmationModal = ({ problemKey, ...props }: RejudgeConfir
             data-tooltip-content="only submissions that are not in a contest will be judged"
             onClick={async setLoaderStatus => {
               setLoaderStatus(Status.LOADING);
+              const { url, ...options } = jukiApiManager.API_V2.rejudge.problem({ params: { problemKey } });
               const result = cleanRequest<ContentResponseType<{
                 listCount: number,
                 status: SubmissionRunStatus.RECEIVED
               }>>(
-                await authorizedRequest(
-                  JUDGE_API_V1.REJUDGE.PROBLEM(problemKey), { method: HTTPMethod.POST },
-                ),
+                await authorizedRequest(url, options),
               );
               if (result.success) {
                 addSuccessNotification(

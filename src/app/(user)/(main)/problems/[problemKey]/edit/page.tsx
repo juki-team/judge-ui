@@ -2,7 +2,6 @@
 
 import { EditCreateProblem, EntityUpdateLayout, FetcherLayer, ProblemNotFoundCard } from 'components';
 import { jukiApiManager, jukiAppRoutes } from 'config';
-import { JUDGE_API_V1 } from 'config/constants';
 import { toUpsertProblemDto } from 'helpers';
 import { useRouterStore } from 'hooks';
 import type { ContentResponseType, ProblemDataResponseDto, UpsertProblemUIDTO } from 'types';
@@ -51,7 +50,7 @@ function ProblemEdit() {
               entityKey={data.content.key}
               Cmp={EditCreateProblem}
               viewRoute={(entityKey) => jukiAppRoutes.JUDGE().problems.view({ key: entityKey })}
-              updateApiURL={() => JUDGE_API_V1.PROBLEM.PROBLEM}
+              updateApi={(key, body) => ({ ...jukiApiManager.API_V2.problem.update({ params: { key } }), body: JSON.stringify(body) })}
               viewApiURL={entityKey => jukiApiManager.API_V2.problem.getData({ params: { key: entityKey } }).url}
               toEntityUpsert={toUpsertProblemDto}
             />

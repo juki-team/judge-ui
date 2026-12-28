@@ -1,8 +1,8 @@
 'use client';
 
 import { EditCreateProblem, EntityCreateLayout, PageNotFound } from 'components';
-import { jukiAppRoutes } from 'config';
-import { JUDGE_API_V1, PROBLEM_DEFAULT } from 'config/constants';
+import { jukiApiManager, jukiAppRoutes } from 'config';
+import { PROBLEM_DEFAULT } from 'config/constants';
 import { toUpsertProblemDto } from 'helpers';
 import { useMemo, useRouterStore, useUserStore } from 'hooks';
 import { UpsertProblemDto, UpsertProblemUIDTO } from 'types';
@@ -32,7 +32,7 @@ export default function ProblemsNewPage() {
     <EntityCreateLayout<UpsertProblemUIDTO, UpsertProblemDto, {}>
       newEntity={newEntity}
       Cmp={EditCreateProblem}
-      createApiURL={JUDGE_API_V1.PROBLEM.CREATE}
+      createApi={(body) => ({ ...jukiApiManager.API_V2.problem.create(), body: JSON.stringify(body) })}
       listRoute={jukiAppRoutes.JUDGE().problems.list}
       viewRoute={(entityKey) => jukiAppRoutes.JUDGE().problems.view({ key: entityKey })}
       toEntityUpsert={toUpsertProblemDto}

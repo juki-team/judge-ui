@@ -14,7 +14,7 @@ import {
   TwoContentLayout,
 } from 'components';
 import { jukiApiManager, jukiAppRoutes } from 'config';
-import { JUDGE_API_V1, LS_INITIAL_CONTEST_KEY } from 'config/constants';
+import { LS_INITIAL_CONTEST_KEY } from 'config/constants';
 import { authorizedRequest, classNames, isContestChangesWebSocketResponseEventDto, toFilterUrl, toUpsertContestDtoUI } from 'helpers';
 import {
   useEffect,
@@ -183,8 +183,8 @@ export function ContestViewLayout() {
         key: ContestTab.SCOREBOARD,
         preload: () => {
           const unfrozen = !contest.settings.scoreboardLocked;
-          void preload(JUDGE_API_V1.CONTEST.SCOREBOARD(contest.key, unfrozen, true));
-          void preload(JUDGE_API_V1.CONTEST.SCOREBOARD(contest.key, unfrozen, false));
+          void preload(jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contest.key, unfrozen, official: true } }).url);
+          void preload(jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contest.key, unfrozen, official: false } }).url);
         },
         header: <T className="tt-ce ws-np">scoreboard</T>,
         body: (
@@ -295,7 +295,7 @@ export function ContestViewLayout() {
       members={contest.members}
       documentOwner={contest.owner}
       documentName={<T>contest</T>}
-      saveUrl={JUDGE_API_V1.CONTEST.CONTEST_MEMBERS(contest.key)}
+      saveApi={(body) => jukiApiManager.API_V2.contest.updateMembers({ params: { key: contest.key }, body })}
       reloadDocument={reloadContest}
       copyLink={() => jukiAppRoutes.JUDGE(typeof window !== 'undefined' ? window.location.origin : '').contests.view({ key: contest.key })}
       {...contestAccessProps(false)}

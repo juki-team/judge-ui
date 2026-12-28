@@ -2,7 +2,7 @@
 
 import { Button, DataViewer, T, TwoContentLayout } from 'components';
 import { jukiApiManager, jukiAppRoutes } from 'config';
-import { DEFAULT_DATA_VIEWER_PROPS, JUDGE_API_V1, ROUTES } from 'config/constants';
+import { DEFAULT_DATA_VIEWER_PROPS, ROUTES } from 'config/constants';
 import { toFilterUrl } from 'helpers';
 import {
   useDataViewerRequester,
@@ -98,7 +98,7 @@ const Scoreboard = ({ contest }: { contest: ContestSummaryListResponseDto }) => 
     // reload,
     // reloadRef,
   } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(
-    () => JUDGE_API_V1.CONTEST.SCOREBOARD(contest.key, true, true), { refreshInterval: 60000 },
+    () => jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contest.key, unfrozen: true, official: true } }).url, { refreshInterval: 60000 },
   );
   
   const data: ScoreboardResponseDtoUI[] = useMemo(() => (response?.success ? response.contents : [])

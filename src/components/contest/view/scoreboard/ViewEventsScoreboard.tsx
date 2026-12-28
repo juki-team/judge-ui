@@ -18,7 +18,7 @@ import {
   TimerDisplay,
 } from 'components';
 import { jukiApiManager } from 'config';
-import { DEFAULT_DATA_VIEWER_PROPS, JUDGE_API_V1 } from 'config/constants';
+import { DEFAULT_DATA_VIEWER_PROPS } from 'config/constants';
 import {
   authorizedRequest,
   classNames,
@@ -160,7 +160,7 @@ export const ViewEventsScoreboard = ({ contest, reloadContest }: ViewScoreboardP
     request,
     isLoading,
     setLoaderStatusRef,
-  } = useDataViewerRequester<ContentResponseType<ScoreboardHistoryResponseDto>>(() => JUDGE_API_V1.CONTEST.SCOREBOARD_HISTORY(contest?.key));
+  } = useDataViewerRequester<ContentResponseType<ScoreboardHistoryResponseDto>>(() => jukiApiManager.API_V2.contest.getScoreboardHistory({ params: { key: contest?.key } }).url);
   const [ trigger, setTrigger ] = useState(0);
   const [ index, setIndex ] = useState(0);
   const max = Object.values(response?.success ? response.content.timelineEvents : []).length;

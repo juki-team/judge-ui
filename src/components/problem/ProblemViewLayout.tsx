@@ -13,7 +13,6 @@ import {
   TwoContentLayout,
 } from 'components';
 import { jukiApiManager, jukiAppRoutes } from 'config';
-import { JUDGE_API_V1 } from 'config/constants';
 import { authorizedRequest, contentResponse, hasEditorial } from 'helpers';
 import {
   useEffect,
@@ -170,7 +169,7 @@ export const ProblemViewLayout = ({ problem: fallbackData }: ProblemViewLayoutPr
       members={problem.members}
       documentOwner={problem.owner}
       documentName={<T>problem</T>}
-      saveUrl={JUDGE_API_V1.PROBLEM.PROBLEM_MEMBERS(problem.key)}
+      saveApi={(body) => jukiApiManager.API_V2.problem.updateMembers({ params: { key: problem.key }, body })}
       reloadDocument={reloadProblem}
       copyLink={() => jukiAppRoutes.JUDGE(typeof window !== 'undefined' ? window.location.origin : '').problems.view({ key: problem.key })}
       {...problemAccessProps}

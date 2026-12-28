@@ -2,7 +2,7 @@
 
 import { ButtonLoader, DataViewer, FullscreenExitIcon, FullscreenIcon, InputToggle, Select, T } from 'components';
 import { jukiApiManager } from 'config';
-import { DEFAULT_DATA_VIEWER_PROPS, JUDGE_API_V1 } from 'config/constants';
+import { DEFAULT_DATA_VIEWER_PROPS } from 'config/constants';
 import {
   authorizedRequest,
   classNames,
@@ -146,13 +146,13 @@ export const ViewScoreboard = ({ contest, reloadContest }: ViewScoreboardProps) 
     request,
     isLoading,
     setLoaderStatusRef,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => JUDGE_API_V1.CONTEST.SCOREBOARD(contest?.key, unfrozen, true));
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contest?.key, unfrozen, official: true } }).url);
   const {
     data: fetchedResponseUnofficial,
     request: requestUnofficial,
     // isLoading: isLoadingUnofficial,
     // setLoaderStatusRef: setLoaderUnofficial,
-  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => JUDGE_API_V1.CONTEST.SCOREBOARD(contest?.key, unfrozen, false));
+  } = useDataViewerRequester<ContentsResponseType<ScoreboardResponseDto>>(() => jukiApiManager.API_V2.contest.getScoreboardList({ params: { key: contest?.key, unfrozen, official: false } }).url);
   // a failed refetch (5xx, timeout) keeps the last scoreboard instead of an empty table
   const response = useLastSuccessfulResponse(fetchedResponse);
   const responseUnofficial = useLastSuccessfulResponse(fetchedResponseUnofficial);

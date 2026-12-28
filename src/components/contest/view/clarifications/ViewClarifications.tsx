@@ -16,10 +16,10 @@ import {
   T,
   UserNicknameLink,
 } from 'components';
-import { JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
 import { authorizedRequest, classNames, cleanRequest, getContestClarificationsUrlMatcher, getUserKey } from 'helpers';
 import { useDateFormat, useJukiNotification, useMatchMutate, useMemo, useState, useUIStore } from 'hooks';
-import { ContentResponseType, ContestClarificationResponseDto, HTTPMethod, Status } from 'types';
+import { ContentResponseType, ContestClarificationResponseDto, Status } from 'types';
 import { ContestDataUI } from '../types';
 
 type ClarificationForm = {
@@ -157,7 +157,7 @@ const ClarificationModal = ({ contest, clarification, setClarification }: {
           <ButtonLoader
             onClick={async (setLoaderStatus) => {
               setLoaderStatus(Status.LOADING);
-              let payload = {};
+              let payload = {} as Parameters<typeof jukiApiManager.API_V2.contest.createClarification>[0]['body'];
               if (isJudgeOrAdmin) {
                 payload = {
                   problemJudgeKey: clarification.problemJudgeKey,
@@ -174,14 +174,14 @@ const ClarificationModal = ({ contest, clarification, setClarification }: {
                   question: clarification.question,
                 };
               }
-              const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(
-                clarification.clarificationId
-                  ? JUDGE_API_V1.CONTEST.ANSWER_CLARIFICATION(contest.key + '', clarification.clarificationId)
-                  : JUDGE_API_V1.CONTEST.CLARIFICATION(contest.key as string),
-                {
-                  method: clarification.clarificationId ? HTTPMethod.PUT : HTTPMethod.POST,
-                  body: JSON.stringify(payload),
-                }));
+              const { url, ...options } = clarification.clarificationId
+                ? jukiApiManager.API_V2.contest.answerClarification({
+                  params: { key: contest.key + '', clarificationId: clarification.clarificationId },
+                  // as before: the API validates it (only a judge answers)
+                  body: payload as Parameters<typeof jukiApiManager.API_V2.contest.answerClarification>[0]['body'],
+                })
+                : jukiApiManager.API_V2.contest.createClarification({ params: { key: contest.key as string }, body: payload });
+              const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(url, options));
               if (notifyResponse(response, setLoaderStatus)) {
                 setLoaderStatus(Status.LOADING);
                 await matchMutate(getContestClarificationsUrlMatcher(contest.key));

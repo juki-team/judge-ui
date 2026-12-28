@@ -1,11 +1,10 @@
 'use client';
 
 import { ButtonLoader, T } from 'components';
-import { jukiAppRoutes } from 'config';
+import { jukiApiManager, jukiAppRoutes } from 'config';
 import { authorizedRequest, cleanRequest } from 'helpers';
 import { useJukiNotification, useRouterStore } from 'hooks';
-import { JUDGE_API_V1 } from 'src/constants';
-import { ContentResponseType, ContestsTab, HTTPMethod, Status, UserOrganizationBasicInfoResponseDto } from 'types';
+import { ContentResponseType, ContestsTab, Status, UserOrganizationBasicInfoResponseDto } from 'types';
 
 interface ProblemStatementProps {
   documentOwner: UserOrganizationBasicInfoResponseDto,
@@ -37,10 +36,8 @@ export const ContestDelete = ({ contestKey, deleted }: ProblemStatementProps) =>
         onClick={async (setLoaderStatus) => {
           setLoaderStatus(Status.LOADING);
           setLoaderStatus(Status.LOADING);
-          const response = cleanRequest<ContentResponseType<true>>(
-            await authorizedRequest(JUDGE_API_V1.CONTEST.CONTEST(contestKey), {
-              method: HTTPMethod.DELETE,
-            }));
+          const { url, ...options } = jukiApiManager.API_V2.contest.delete({ params: { key: contestKey } });
+          const response = cleanRequest<ContentResponseType<true>>(await authorizedRequest(url, options));
           if (notifyResponse(response, setLoaderStatus)) {
             pushRoute({ pathname: jukiAppRoutes.JUDGE().contests.list({ tab: ContestsTab.CLASSICS }) });
           }

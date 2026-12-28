@@ -1,11 +1,12 @@
 'use client';
 
 import { ButtonLoader, CodeViewer, CopyToClipboard, DateLiteral, Input, T } from 'components';
-import { getJukiMcpUrl, JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
+import { getJukiMcpUrl } from 'config/constants';
 import { authorizedRequest, cleanRequest } from 'helpers';
 import { useFetcher, useJukiNotification, useState, useUserStore } from 'hooks';
 import type { ReactNode } from 'react';
-import { CodeLanguage, ContentResponseType, HTTPMethod, Status } from 'types';
+import { CodeLanguage, ContentResponseType, Status } from 'types';
 
 type AccessTokenResponseDto = {
   id: string,
@@ -47,7 +48,7 @@ export const AccessTokens = () => {
   const organizationKey = useUserStore(state => state.user.organization.key);
   const [ name, setName ] = useState('');
   const [ created, setCreated ] = useState<CreatedAccessTokenResponseDto | null>(null);
-  const { data, mutate } = useFetcher<ContentResponseType<AccessTokenResponseDto[]>>(JUDGE_API_V1.ACCESS_TOKEN.LIST());
+  const { data, mutate } = useFetcher<ContentResponseType<AccessTokenResponseDto[]>>(jukiApiManager.API_V2.accessToken.getList().url);
   const accessTokens = data?.success ? data.content : [];
   // the MCP server of the organization: its users sign in on its own platform
   const mcpUrl = getJukiMcpUrl(organizationKey);
@@ -109,11 +110,8 @@ export const AccessTokens = () => {
             disabled={!name.trim()}
             onClick={async (setLoaderStatus) => {
               setLoaderStatus(Status.LOADING);
-              const response = cleanRequest<ContentResponseType<CreatedAccessTokenResponseDto>>(
-                await authorizedRequest(JUDGE_API_V1.ACCESS_TOKEN.CREATE(), {
-                  method: HTTPMethod.POST,
-                  body: JSON.stringify({ name: name.trim() }),
-                }));
+              const { url, ...options } = jukiApiManager.API_V2.accessToken.create({ body: { name: name.trim() } });
+              const response = cleanRequest<ContentResponseType<CreatedAccessTokenResponseDto>>(await authorizedRequest(url, options));
               if (notifyResponse(response, setLoaderStatus) && response.success) {
                 setCreated(response.content);
                 setName('');
@@ -173,8 +171,8 @@ export const AccessTokens = () => {
               className="bc-er"
               onClick={async (setLoaderStatus) => {
                 setLoaderStatus(Status.LOADING);
-                const response = cleanRequest<ContentResponseType<true>>(
-                  await authorizedRequest(JUDGE_API_V1.ACCESS_TOKEN.REVOKE(id), { method: HTTPMethod.DELETE }));
+                const { url, ...options } = jukiApiManager.API_V2.accessToken.revoke({ params: { accessTokenId: id } });
+                const response = cleanRequest<ContentResponseType<true>>(await authorizedRequest(url, options));
                 if (notifyResponse(response, setLoaderStatus)) {
                   await mutate();
                 }

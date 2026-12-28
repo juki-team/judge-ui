@@ -13,13 +13,12 @@ import {
   T,
 } from 'components';
 import { jukiApiManager } from 'config';
-import { CODE_LANGUAGE, JUDGE_API_V1 } from 'config/constants';
+import { CODE_LANGUAGE } from 'config/constants';
 import { authorizedRequest, classNames, cleanRequest, downloadUrlAsFile } from 'helpers';
 import { useDateFormat, useI18nStore, useJukiNotification, usePageStore, useRouterStore, useUserStore } from 'hooks';
 import {
   ContentResponseType,
   ContestDataResponseDto,
-  HTTPMethod,
   KeyedMutator,
   ProfileSetting,
   QueryParamKey,
@@ -46,9 +45,8 @@ export const ViewOverview = ({ contest, reloadContest, forPrinting }: ViewOvervi
   
   const registerContest = async (setLoader: SetLoaderStatusOnClickType) => {
     setLoader(Status.LOADING);
-    const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(JUDGE_API_V1.CONTEST.REGISTER(contest.key), {
-      method: HTTPMethod.POST,
-    }));
+    const { url, ...options } = jukiApiManager.API_V2.contest.register({ params: { key: contest.key } });
+    const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(url, options));
     if (notifyResponse(response, setLoader)) {
       setLoader(Status.LOADING);
       await reloadContest?.();
@@ -190,11 +188,10 @@ export const ViewOverview = ({ contest, reloadContest, forPrinting }: ViewOvervi
                 size="tiny"
                 onClick={async (setLoaderStatus) => {
                   setLoaderStatus(Status.LOADING);
-                  const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(
-                      contest?.settings.scoreboardLocked ? JUDGE_API_V1.CONTEST.UNLOCK_SCOREBOARD(contest.key) : JUDGE_API_V1.CONTEST.LOCK_SCOREBOARD(contest.key),
-                      { method: HTTPMethod.POST },
-                    ),
-                  );
+                  const { url, ...options } = contest?.settings.scoreboardLocked
+                    ? jukiApiManager.API_V2.contest.unlockScoreboard({ params: { key: contest.key } })
+                    : jukiApiManager.API_V2.contest.lockScoreboard({ params: { key: contest.key } });
+                  const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(url, options));
                   await reloadContest?.();
                   notifyResponse(response, setLoaderStatus);
                 }}
@@ -208,11 +205,10 @@ export const ViewOverview = ({ contest, reloadContest, forPrinting }: ViewOvervi
                 size="tiny"
                 onClick={async (setLoaderStatus) => {
                   setLoaderStatus(Status.LOADING);
-                  const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(
-                      contest?.settings.upsolvingEnabled ? JUDGE_API_V1.CONTEST.DISABLE_UPSOLVING(contest.key) : JUDGE_API_V1.CONTEST.ENABLE_UPSOLVING(contest.key),
-                      { method: HTTPMethod.POST },
-                    ),
-                  );
+                  const { url, ...options } = contest?.settings.upsolvingEnabled
+                    ? jukiApiManager.API_V2.contest.disableUpsolving({ params: { key: contest.key } })
+                    : jukiApiManager.API_V2.contest.enableUpsolving({ params: { key: contest.key } });
+                  const response = cleanRequest<ContentResponseType<string>>(await authorizedRequest(url, options));
                   await reloadContest?.();
                   notifyResponse(response, setLoaderStatus);
                 }}

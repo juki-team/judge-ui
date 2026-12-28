@@ -1,8 +1,8 @@
 'use client';
 
 import { EditCreateContest, EntityCreateLayout, PageNotFound } from 'components';
-import { jukiAppRoutes } from 'config';
-import { CONTEST_DEFAULT, JUDGE_API_V1, LS_INITIAL_CONTEST_KEY } from 'config/constants';
+import { jukiApiManager, jukiAppRoutes } from 'config';
+import { CONTEST_DEFAULT, LS_INITIAL_CONTEST_KEY } from 'config/constants';
 import { isStringJson, toUpsertContestDto } from 'helpers';
 import { useMemo, useUserStore } from 'hooks';
 import { ContestsTab, UpsertContestDto, UpsertContestDtoUI } from 'types';
@@ -32,7 +32,7 @@ export default function ContestsNewPage() {
     <EntityCreateLayout<UpsertContestDtoUI, UpsertContestDto, {}>
       newEntity={newEntity}
       Cmp={EditCreateContest}
-      createApiURL={JUDGE_API_V1.CONTEST.CREATE}
+      createApi={(body) => jukiApiManager.API_V2.contest.create({ body })}
       listRoute={() => jukiAppRoutes.JUDGE().contests.list({ tab: ContestsTab.CLASSICS })}
       viewRoute={(entityKey) => jukiAppRoutes.JUDGE().contests.view({ key: entityKey })}
       toEntityUpsert={toUpsertContestDto}

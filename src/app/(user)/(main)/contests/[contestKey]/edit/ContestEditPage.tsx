@@ -10,7 +10,7 @@ import {
   TwoContentLayout,
 } from 'components';
 import { jukiApiManager, jukiAppRoutes } from 'config';
-import { EMPTY_ENTITY_MEMBERS, JUDGE_API_V1 } from 'config/constants';
+import { EMPTY_ENTITY_MEMBERS } from 'config/constants';
 import { oneTab, toUpsertContestDto, toUpsertContestDtoUI } from 'helpers';
 import { useFetcher, useMemo, useUserStore } from 'hooks';
 import {
@@ -93,7 +93,7 @@ const ContestDataEdit = ({ contest }: { contest: ContestDataResponseDto }) => {
       entityKey={contest.key}
       Cmp={EditCreateContest}
       viewRoute={(entityKey) => jukiAppRoutes.JUDGE().contests.view({ key: entityKey })}
-      updateApiURL={() => JUDGE_API_V1.CONTEST.CONTEST}
+      updateApi={(key, body) => jukiApiManager.API_V2.contest.update({ params: { key }, body })}
       viewApiURL={entityKey => jukiApiManager.API_V2.contest.getData({ params: { key: entityKey } }).url}
       toEntityUpsert={toUpsertContestDto}
     />

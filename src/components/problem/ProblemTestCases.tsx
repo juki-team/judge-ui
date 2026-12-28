@@ -24,7 +24,6 @@ import { jukiApiManager } from 'config';
 import { authorizedRequest, classNames, cleanRequest, downloadUrlAsFile, humanFileSize } from 'helpers';
 import { useEffect, useI18nStore, useJukiNotification, useMatchMutate, useState } from 'hooks';
 import { ReactNode } from 'react';
-import { JUDGE_API_V1 } from 'src/constants';
 import {
   ButtonLoaderOnClickType,
   CodeLanguage,
@@ -103,11 +102,11 @@ const ProblemTestCasesPage = ({ problem, testCases: problemTestCases, problemJud
   const handleServerDelete = (testCaseKey: string, keyFile: KeyFileType): ButtonLoaderOnClickType => async (setLoaderStatus) => {
     setLock(true);
     setLoaderStatus(Status.LOADING);
-    const response = cleanRequest<ContentsResponseType<{}>>(
-      await authorizedRequest(JUDGE_API_V1.PROBLEM.TEST_CASE_KEY_FILE(problemJudgeKey, testCaseKey, keyFile), {
-        method: HTTPMethod.DELETE,
-      }));
-    await mutate(new RegExp(JUDGE_API_V1.PROBLEM.TEST_CASES(problemJudgeKey)));
+    const { url, ...options } = jukiApiManager.API_V2.problem.deleteTestCaseKeyFile({
+      params: { key: problemJudgeKey, testCaseKey, keyFile },
+    });
+    const response = cleanRequest<ContentsResponseType<{}>>(await authorizedRequest(url, options));
+    await mutate(new RegExp(jukiApiManager.API_V2.problem.getTestCases({ params: { key: problemJudgeKey } }).url));
     notifyResponse(response, setLoaderStatus);
     setLock(false);
   };
@@ -154,7 +153,7 @@ const ProblemTestCasesPage = ({ problem, testCases: problemTestCases, problemJud
           onClick={async (setLoaderStatus) => {
             setLock(true);
             setLoaderStatus(Status.LOADING);
-            await mutate(new RegExp(JUDGE_API_V1.PROBLEM.TEST_CASES(problemJudgeKey)));
+            await mutate(new RegExp(jukiApiManager.API_V2.problem.getTestCases({ params: { key: problemJudgeKey } }).url));
             setLoaderStatus(Status.SUCCESS);
             setLock(false);
           }}
@@ -168,9 +167,7 @@ const ProblemTestCasesPage = ({ problem, testCases: problemTestCases, problemJud
           onClick={async (setLoaderStatus) => {
             setLoaderStatus(Status.LOADING);
             const response = cleanRequest<ContentResponseType<{ urlExportedZip: string }>>(
-              await authorizedRequest(
-                JUDGE_API_V1.PROBLEM.ALL_TEST_CASES(problemJudgeKey),
-              ),
+              await authorizedRequest(jukiApiManager.API_V2.problem.getAllTestCases({ params: { key: problemJudgeKey } }).url),
             );
             if (notifyResponse(response, setLoaderStatus)) {
               setLoaderStatus(Status.LOADING);
@@ -200,15 +197,15 @@ const ProblemTestCasesPage = ({ problem, testCases: problemTestCases, problemJud
                   for (const { testCaseKey } of Object.values(testCases)) {
                     setLoaderStatus(Status.LOADING);
                     await Promise.all([ 'input' as KeyFileType, 'output' as KeyFileType ].map(async (keyFile: KeyFileType) => {
-                      const response = cleanRequest<ContentsResponseType<{}>>(
-                        await authorizedRequest(JUDGE_API_V1.PROBLEM.TEST_CASE_KEY_FILE(problemJudgeKey, testCaseKey, keyFile), {
-                          method: HTTPMethod.DELETE,
-                        }));
+                      const { url, ...options } = jukiApiManager.API_V2.problem.deleteTestCaseKeyFile({
+                        params: { key: problemJudgeKey, testCaseKey, keyFile },
+                      });
+                      const response = cleanRequest<ContentsResponseType<{}>>(await authorizedRequest(url, options));
                       notifyResponse(response);
                     }));
                     setLoaderStatus(Status.SUCCESS);
                   }
-                  await mutate(new RegExp(JUDGE_API_V1.PROBLEM.TEST_CASES(problemJudgeKey)));
+                  await mutate(new RegExp(jukiApiManager.API_V2.problem.getTestCases({ params: { key: problemJudgeKey } }).url));
                   setLock(false);
                   setModal(null);
                 },
@@ -268,13 +265,13 @@ const ProblemTestCasesPage = ({ problem, testCases: problemTestCases, problemJud
                     onClick={async (setLoaderStatus) => {
                       setLock(true);
                       setLoaderStatus(Status.LOADING);
-                      const response = cleanRequest<ContentsResponseType<{}>>(
-                        await authorizedRequest(JUDGE_API_V1.PROBLEM.TEST_CASES_GROUPS(problemJudgeKey), {
-                          method: HTTPMethod.PUT,
-                          body: JSON.stringify({ testCases: { [testCase.testCaseKey]: { groups: testCase.groups } } }),
-                        }));
+                      const { url, ...options } = jukiApiManager.API_V2.problem.updateTestCasesGroups({
+                        params: { key: problemJudgeKey },
+                        body: { testCases: { [testCase.testCaseKey]: { groups: testCase.groups } } },
+                      });
+                      const response = cleanRequest<ContentsResponseType<{}>>(await authorizedRequest(url, options));
                       notifyResponse(response, setLoaderStatus);
-                      await mutate(new RegExp(JUDGE_API_V1.PROBLEM.TEST_CASES(problemJudgeKey)));
+                      await mutate(new RegExp(jukiApiManager.API_V2.problem.getTestCases({ params: { key: problemJudgeKey } }).url));
                       setLock(false);
                     }}
                   />
@@ -328,7 +325,9 @@ const ProblemTestCasesPage = ({ problem, testCases: problemTestCases, problemJud
                               setLoaderStatus(Status.LOADING);
                               const response = cleanRequest<ContentResponseType<{ source: string }>>(
                                 await authorizedRequest(
-                                  JUDGE_API_V1.PROBLEM.TEST_CASE_KEY_FILE(problemJudgeKey, testCase.testCaseKey, keyPut),
+                                  jukiApiManager.API_V2.problem.getTestCaseKeyFile({
+                                    params: { key: problemJudgeKey, testCaseKey: testCase.testCaseKey, keyFile: keyPut },
+                                  }).url,
                                 ),
                               );
                               if (notifyResponse(response, setLoaderStatus)) {
@@ -409,15 +408,15 @@ const ProblemTestCasesPage = ({ problem, testCases: problemTestCases, problemJud
                           [keyFile + 'NewFileState']: UploadState.UPLOADING,
                         },
                       }));
-                      const result = cleanRequest<ContentResponseType<{ signedUrl: string }>>(
-                        await authorizedRequest(JUDGE_API_V1.PROBLEM.TEST_CASE(problemJudgeKey), {
-                          method: HTTPMethod.POST,
-                          body: JSON.stringify({
-                            testCaseKey: testCase.testCaseKey,
-                            groups: testCase.groups,
-                            type: keyFile,
-                          }),
-                        }));
+                      const { url, ...options } = jukiApiManager.API_V2.problem.createTestCase({
+                        params: { key: problemJudgeKey },
+                        body: {
+                          testCaseKey: testCase.testCaseKey,
+                          groups: testCase.groups,
+                          type: keyFile,
+                        },
+                      });
+                      const result = cleanRequest<ContentResponseType<{ signedUrl: string }>>(await authorizedRequest(url, options));
                       if (result.success) {
                         try {
                           const file = testCase[(keyFile + 'NewFile') as 'outputNewFile'] as File;
@@ -456,7 +455,7 @@ const ProblemTestCasesPage = ({ problem, testCases: problemTestCases, problemJud
                     }
                   }));
                 }
-                await mutate(new RegExp(JUDGE_API_V1.PROBLEM.TEST_CASES(problemJudgeKey)));
+                await mutate(new RegExp(jukiApiManager.API_V2.problem.getTestCases({ params: { key: problemJudgeKey } }).url));
                 setLoaderStatus(Status.SUCCESS);
                 setLock(false);
               }}

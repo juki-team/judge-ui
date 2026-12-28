@@ -1,10 +1,10 @@
 'use client';
 
 import { ButtonLoader, LoginUser, T } from 'components';
-import { JUDGE_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
 import { authorizedRequest, cleanRequest } from 'helpers';
 import { useFetcher, useJukiNotification, useRouterStore, useUserStore } from 'hooks';
-import { ContentResponseType, HTTPMethod, Status } from 'types';
+import { ContentResponseType, Status } from 'types';
 
 type OAuthClientResponseDto = {
   clientId: string,
@@ -26,26 +26,25 @@ export default function OAuthAuthorizePage() {
   const clientId = searchParams.get('client_id') ?? '';
   const redirectUri = searchParams.get('redirect_uri') ?? '';
   const { data, isLoading } = useFetcher<ContentResponseType<OAuthClientResponseDto>>(
-    clientId ? JUDGE_API_V1.OAUTH.CLIENT(clientId) : null,
+    clientId ? jukiApiManager.API_V2.oauth.getClient({ params: { clientId } }).url : null,
   );
   const client = data?.success ? data.content : null;
 
   const answer = (approve: boolean) => async (setLoaderStatus: (status: Status) => void) => {
     setLoaderStatus(Status.LOADING);
-    const response = cleanRequest<ContentResponseType<{ redirectUrl: string }>>(
-      await authorizedRequest(JUDGE_API_V1.OAUTH.AUTHORIZE(), {
-        method: HTTPMethod.POST,
-        body: JSON.stringify({
-          clientId,
-          redirectUri,
-          codeChallenge: searchParams.get('code_challenge') ?? '',
-          codeChallengeMethod: searchParams.get('code_challenge_method') ?? '',
-          state: searchParams.get('state') ?? '',
-          scope: searchParams.get('scope') ?? '',
-          resource: searchParams.get('resource') ?? '',
-          approve,
-        }),
-      }));
+    const { url, ...options } = jukiApiManager.API_V2.oauth.authorize({
+      body: {
+        clientId,
+        redirectUri,
+        codeChallenge: searchParams.get('code_challenge') ?? '',
+        codeChallengeMethod: searchParams.get('code_challenge_method') ?? '',
+        state: searchParams.get('state') ?? '',
+        scope: searchParams.get('scope') ?? '',
+        resource: searchParams.get('resource') ?? '',
+        approve,
+      },
+    });
+    const response = cleanRequest<ContentResponseType<{ redirectUrl: string }>>(await authorizedRequest(url, options));
     if (notifyResponse(response, setLoaderStatus) && response.success) {
       window.location.assign(response.content.redirectUrl);
     }
