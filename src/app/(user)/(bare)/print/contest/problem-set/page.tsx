@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { jukiApiManager } from 'config';
 import { HEADER_JUKI_INTERNAL_API_KEY, JUKI_INTERNAL_API_KEY } from 'config/constants';
-import { cleanRequest, getHeaders } from 'helpers';
+import { cleanRequest, getHeaders, toServerApiUrl } from 'helpers';
 import { ContentResponseType, ContestDataResponseDto } from 'types';
 import { ContestProblemSetViewPage } from './ContestProblemSetViewPage';
 
@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     const { key, jukiSessionId } = (await searchParams) as { key: string, jukiSessionId: string };
     
     const { url } = jukiApiManager.API_V2.contest.getData({ params: { key } });
-    const response = await fetch(url, {
+    const response = await fetch(toServerApiUrl(url), {
       headers: {
         ...getHeaders(jukiSessionId),
         [HEADER_JUKI_INTERNAL_API_KEY]: JUKI_INTERNAL_API_KEY,

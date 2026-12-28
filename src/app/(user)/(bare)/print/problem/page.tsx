@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import { ProblemView } from 'components';
 import { jukiApiManager } from 'config';
 import { HEADER_JUKI_INTERNAL_API_KEY, JUKI_INTERNAL_API_KEY } from 'config/constants';
-import { cleanRequest, getHeaders } from 'helpers';
+import { cleanRequest, getHeaders, toServerApiUrl } from 'helpers';
 import { ContentResponseType, ProblemDataResponseDto } from 'types';
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     
     const { url } = jukiApiManager.API_V2.problem.getData({ params: { key } });
     
-    const response = await fetch(url, {
+    const response = await fetch(toServerApiUrl(url), {
       headers: {
         ...getHeaders(jukiSessionId),
         [HEADER_JUKI_INTERNAL_API_KEY]: JUKI_INTERNAL_API_KEY,
